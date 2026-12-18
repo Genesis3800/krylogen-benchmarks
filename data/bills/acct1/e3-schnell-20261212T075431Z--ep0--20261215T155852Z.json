@@ -1,0 +1,85 @@
+{
+  "endpoint_ids": [
+    "ep-7e47f75215"
+  ],
+  "query": {
+    "bucketSize": "hour",
+    "endTime": "2026-12-15T15:58:53Z",
+    "serverlessId": "ep-7e47f75215",
+    "startTime": "2026-12-12T06:54:38Z"
+  },
+  "raw_response_sha256": "c17c3c641e9a3f3416cf17f84ef3785b1d00a22f91e4c19e17b443b77a19e5e7",
+  "read_wall": 1797350332.081048,
+  "response": {
+    "metadata": {
+      "query": {
+        "bucketSize": "hour",
+        "endTime": "2026-12-15T16:00:00Z",
+        "serverlessId": "ep-7e47f75215",
+        "startTime": "2026-12-12T06:00:00Z"
+      },
+      "recordCount": 5,
+      "totals": {
+        "cpuAmount": 0,
+        "diskAmount": 0.0018518518190830946,
+        "feeAmount": 0,
+        "gpuAmount": 0.2261947775259614,
+        "totalAmount": 0.2280466293450445
+      },
+      "uniqueServerlessCount": 1
+    },
+    "records": [
+      {
+        "cpuAmount": 0,
+        "diskAmount": 0,
+        "endTime": "2026-12-12T09:00:00Z",
+        "feeAmount": 0,
+        "gpuAmount": 0.027290383353829384,
+        "serverlessId": "ep-7e47f75215",
+        "startTime": "2026-12-12T08:00:00Z",
+        "totalAmount": 0.027290383353829384
+      },
+      {
+        "cpuAmount": 0,
+        "diskAmount": 0,
+        "endTime": "2026-12-12T10:00:00Z",
+        "feeAmount": 0,
+        "gpuAmount": 0.016549978405237198,
+        "serverlessId": "ep-7e47f75215",
+        "startTime": "2026-12-12T09:00:00Z",
+        "totalAmount": 0.016549978405237198
+      },
+      {
+        "cpuAmount": 0,
+        "diskAmount": 0,
+        "endTime": "2026-12-12T11:00:00Z",
+        "feeAmount": 0,
+        "gpuAmount": 0.016629954800009727,
+        "serverlessId": "ep-7e47f75215",
+        "startTime": "2026-12-12T10:00:00Z",
+        "totalAmount": 0.016629954800009727
+      },
+      {
+        "cpuAmount": 0,
+        "diskAmount": 0.0009259259095415473,
+        "endTime": "2026-12-12T12:00:00Z",
+        "feeAmount": 0,
+        "gpuAmount": 0.0746914497576654,
+        "serverlessId": "ep-7e47f75215",
+        "startTime": "2026-12-12T11:00:00Z",
+        "totalAmount": 0.07561737566720694
+      },
+      {
+        "cpuAmount": 0,
+        "diskAmount": 0.0009259259095415473,
+        "endTime": "2026-12-12T13:00:00Z",
+        "feeAmount": 0,
+        "gpuAmount": 0.0910330112092197,
+        "serverlessId": "ep-7e47f75215",
+        "startTime": "2026-12-12T12:00:00Z",
+        "totalAmount": 0.09195893711876124
+      }
+    ]
+  },
+  "run_id": "e3-schnell-20261212T075431Z"
+}

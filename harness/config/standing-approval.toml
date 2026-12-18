@@ -1,0 +1,11 @@
+# The owner's standing approval for the rest of the study [AD162] (PROTOCOL 5.1 and section 10).
+# `bin/s2zb run ... --standing` checks this file where `run` otherwise asks for the typed
+# confirmation. Every other gate stays: the approval token, preflight, the caps and the guards.
+# The file is tracked and published, so it names no account, address or person.
+
+[standing]
+approved_at = "2026-12-10T18:41:49Z"   # when the owner gave the approval
+expires_at = "2026-12-20T18:30:00Z"    # no run starts under it from this time on
+arms = ["E1", "E2", "E3", "E4"]        # every run left, repeats included
+cap_usd = 25.0                         # refuses while the plan's global cap is above this
+operator = "an AI assistant (Claude), on the owner's instruction"

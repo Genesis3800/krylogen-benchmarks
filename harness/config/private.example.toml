@@ -1,0 +1,95 @@
+# Template for private/private.toml. The real file is git-ignored: never commit it.
+#
+# Create the real file with:
+#
+#     uv run python -m s2zbench.driver init-private
+#
+# That copies this template and fills [salt] with fresh random values. Then replace every
+# other placeholder below with your own values. Nothing in this template is a real identifier.
+# Unknown keys are errors, so a typo cannot silently switch a check off.
+
+[tos]
+# The ToS gate. Read RunPod's Terms of Service yourself, then enter the date you finished
+# reading them as "YYYY-MM-DD" (for example "2026-12-08"). The date may not be in the future.
+# Until this holds a date, `driver run` refuses to start. Only you may fill this in: no script
+# or assistant enters it on your behalf.
+read_on = ""
+
+[salt]
+# Written by `driver init-private`; do not edit by hand. The file is refused while these
+# placeholders remain.
+# - value: at least 16 characters. It keys the pseudonyms in the public dataset and the GPU
+#   UUID hash, so keep it secret and never share it.
+# - id: a name for the salt. Only the id ever reaches a worker (as BENCH_SALT_ID).
+id = "SALT-ID-FROM-init-private"
+value = "SALT-VALUE-FROM-init-private"
+
+# One table per RunPod account. The label (here "acct1") names the account in run events, in
+# approval tokens and in data/bills/<label>/. Use letters, digits, '-' and '_' only.
+[accounts.acct1]
+# The account's API key lives only in the macOS Keychain, never in this file or in the
+# environment. Add it once at a hidden prompt (it never enters shell history):
+#     security add-generic-password -s <service> -a <account> -T "" -w
+# <service> and <account> name the Keychain item: use the values of keychain_service and
+# keychain_account below (<account> is a Keychain field here, not your RunPod account).
+# -T "" lets no application read the item without the Keychain dialog, and -w stays last with
+# no value, so `security` asks for the key at a hidden prompt. When a keyed command shows the
+# dialog, click Allow, never Always Allow. A dialog you did not expect means another process
+# asked for the key. To change an existing item, delete it
+# (`security delete-generic-password -s <service> -a <account>`) and add it again.
+keychain_service = "s2zbench-runpod"
+keychain_account = "acct1"
+# Hard deny-list: the ids of EVERY endpoint on this account that the bench must never touch
+# (production and anything else that is not a bench endpoint). The driver refuses any request
+# that names one of them. The account guard needs at least one of them in the live inventory,
+# which proves the key belongs to this account, and it refuses to run while the account holds
+# any endpoint that is neither listed here nor named s2zb-..., so keep this list complete.
+# Must not be empty.
+production_endpoint_ids = ["prod-endpoint-aaaa", "prod-endpoint-bbbb"]
+# Docker Hub namespace that hosts your images. The public-export scanner flags it.
+docker_namespace = "example-namespace"
+# RunPod container-registry credential ids (from /v2/registries), keyed by model key. Needed
+# only for models whose plan entry has needs_registry = true (a private image repo). Only the
+# credential's id goes here, never the token.
+registry = { krea = "registry-credential-placeholder" }
+# Production's money on this account (PROTOCOL 5.2 and 6), in USD, numbers >= 0. Both are
+# required before any run spends: while either is missing, preflight refuses every run on this
+# account. Uncomment both lines and enter your values; the placeholders are not valid TOML on
+# purpose, so a forgotten edit cannot pass for a value.
+# - production_reserve_usd: preflight refuses unless balance - projected worst case - drain
+#   reserve stays at least this amount, so a run never spends what production needs.
+# - production_spend_usd_per_h: production's own spending per hour on this account. During a
+#   run the balance may fall by the arm cap plus this much per hour since preflight read the
+#   balance; a larger drop stops the run (balance_drop).
+# production_reserve_usd = <USD>
+# production_spend_usd_per_h = <USD per hour>
+
+# One table per model key in config/plan.toml: the production image pinned by digest, in the
+# form registry/namespace/repo:tag@sha256:<64 lowercase hex>, and the label of the account
+# whose endpoints run it. A model without an entry here cannot be run. The approval token
+# covers the ref and the account, so re-pinning an image or moving it to another account
+# needs a new approval. The plan's [arms.E0] must list exactly one model of every account that
+# runs an E1-E4 model (here all four run on acct1, and E0 lists schnell); every command that
+# loads this file refuses another layout until [arms.E0] matches it.
+[images.schnell]
+ref = "docker.io/example-namespace/example-schnell:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+account = "acct1"
+
+[images.qwen]
+ref = "docker.io/example-namespace/example-qwen:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+account = "acct1"
+
+[images.hidream]
+ref = "docker.io/example-namespace/example-hidream:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+account = "acct1"
+
+[images.krea]
+ref = "docker.io/example-namespace/example-krea:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+account = "acct1"
+
+# Optional. The CPython 3.10 interpreter for plan's handler gate (the schnell image runs CPython
+# 3.10, so plan compiles the handler under a real 3.10 before it prints a token). Without this
+# table, plan searches $HOME/.local/share/uv/python/cpython-3.10*/bin/python3.10 and takes the
+# highest patch version. The path must be absolute.
+# [tools]
+# python310 = "/absolute/path/to/bin/python3.10"

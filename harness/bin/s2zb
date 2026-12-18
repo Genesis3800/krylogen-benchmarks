@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+PY='/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12'
+BOOTSTRAP='import os,sys,tempfile,importlib.util as u;from importlib.machinery import all_suffixes;sys.pycache_prefix=tempfile.mkdtemp(prefix="s2zb-pyc-");r=sys.argv.pop(1);x=tuple(s for s in all_suffixes() if s!=".py");b=[t+"/"+e.name for t in ("s2zbench","handler") for e in sorted(os.scandir(os.path.join(r,t)),key=lambda e:e.name) if (e.name!="__pycache__" if e.is_dir() else e.name.lower().endswith(x))];b and (print("refused: s2zbench/ and handler/ may hold no folder other than __pycache__ and no importable file other than .py, and they hold: "+", ".join(b),file=sys.stderr),sys.exit(2));p=os.path.join(r,"s2zbench");s=u.spec_from_file_location("s2zbench",os.path.join(p,"__init__.py"),submodule_search_locations=[p]);m=u.module_from_spec(s);sys.modules["s2zbench"]=m;s.loader.exec_module(m);import s2zbench.driver as d;raise SystemExit(d.main(sys.argv[1:]))'
+REPO=$(cd "$(dirname "$0")/.." && pwd -P)
+exec /usr/bin/env -i HOME="$HOME" PATH=/usr/bin:/bin LANG=en_US.UTF-8 TERM="${TERM:-dumb}" "$PY" -I -S -c "$BOOTSTRAP" "$REPO" "$@"

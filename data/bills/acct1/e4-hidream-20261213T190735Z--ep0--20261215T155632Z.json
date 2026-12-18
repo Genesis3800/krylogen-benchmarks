@@ -1,0 +1,45 @@
+{
+  "endpoint_ids": [
+    "ep-f544d0e7a4"
+  ],
+  "query": {
+    "bucketSize": "hour",
+    "endTime": "2026-12-15T15:56:33Z",
+    "serverlessId": "ep-f544d0e7a4",
+    "startTime": "2026-12-13T18:07:46Z"
+  },
+  "raw_response_sha256": "73355398e1e464a6539f807c831d49f431182699928d03a21f1240545197abe5",
+  "read_wall": 1797350192.084049,
+  "response": {
+    "metadata": {
+      "query": {
+        "bucketSize": "hour",
+        "endTime": "2026-12-15T16:00:00Z",
+        "serverlessId": "ep-f544d0e7a4",
+        "startTime": "2026-12-13T18:00:00Z"
+      },
+      "recordCount": 1,
+      "totals": {
+        "cpuAmount": 0,
+        "diskAmount": 0.003703703638166189,
+        "feeAmount": 0,
+        "gpuAmount": 0.7320321693550795,
+        "totalAmount": 0.7357358729932457
+      },
+      "uniqueServerlessCount": 1
+    },
+    "records": [
+      {
+        "cpuAmount": 0,
+        "diskAmount": 0.003703703638166189,
+        "endTime": "2026-12-13T20:00:00Z",
+        "feeAmount": 0,
+        "gpuAmount": 0.7320321693550795,
+        "serverlessId": "ep-f544d0e7a4",
+        "startTime": "2026-12-13T19:00:00Z",
+        "totalAmount": 0.7357358729932457
+      }
+    ]
+  },
+  "run_id": "e4-hidream-20261213T190735Z"
+}

@@ -1,0 +1,290 @@
+% Cold Starts and the Bill
+\documentclass[sigconf,nonacm]{acmart}
+\settopmatter{printacmref=false,printfolios=true}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\usepackage{booktabs,multirow,enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=1pt,topsep=3pt}
+\setlist[itemize]{leftmargin=1.2em,itemsep=2pt,topsep=3pt}
+\newcommand{\head}[1]{\textbf{#1}}
+\raggedbottom
+\captionsetup{textfont=normalfont}
+\emergencystretch=1.2em
+% The release builder replaces this line by the date and the DOI of the preprint.
+\newcommand{\versionline}{Preprint, 19 December 2026. Not peer-reviewed. \href{https://doi.org/10.5281/zenodo.25345224}{doi.org/10.5281/zenodo.25345224}}
+\AtBeginDocument{\fancypagestyle{firstpagestyle}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0pt}%
+  \fancyhead[C]{\footnotesize\versionline}\fancyfoot[C]{\footnotesize\thepage}}}
+
+\begin{document}
+
+\title[Cold Starts and the Bill]{Cold Starts and the Bill: A Pre-Registered Measurement of Image Generation on Runpod Serverless}
+
+\author{Priyank Gupta}
+\orcid{0009-0003-4000-1083}
+\affiliation{\institution{Independent Researcher}\city{\href{https://orcid.org/0009-0003-4000-1083}{orcid.org/0009-0003-4000-1083}}\country{}}
+
+\begin{abstract}
+Serverless GPU platforms stop charging once an app's running copies, its workers, have stopped, but the next request may have to wait, and pay, for a cold start. This paper measures the wait and the bill on Runpod Serverless from a customer's account: 512 images, four models, two GPU types, December 2026. A protocol, published before the main runs, set two tests. The first passed: after one idle minute, 14 of 16 starts resumed a stopped worker with FlashBoot, Runpod's fast-restart feature, against 0 of 36 without it. The median wait until work began was 2~s instead of 29~s. After an idle hour, only 2 of 12 starts resumed. The second test failed: a billing formula that assumed a fixed delay before the customer's program starts had to predict the GPU charge of each of 12 deployments to within about 1\%, and managed 8. In full cold starts, the real delay ran from 1.6 to 30~s. A simpler rule comes to within 0.3\% of all 12: charge from the worker start that Runpod reports to the end of the idle timeout after the last job. It had already fitted two pilot bills, but was not a registered test. Counting only the work itself, the faster L40S made images up to 21\% cheaper than the A40; but by the simpler rule, it would have cost up to 42\% more for a single image after a full cold start.
+\end{abstract}
+
+\keywords{serverless computing, GPU, cold start, cloud billing, image generation, pre-registration}
+
+\maketitle
+\special{pdf:docinfo << /Author (Priyank Gupta) >>}% acmart leaves the author out of the file's properties
+
+\section{Introduction}
+
+Renting a GPU by the second suits an app whose traffic comes and goes. On a serverless platform the app \emph{scales to zero}: when requests stop, its running copies, called \emph{workers}, stop too after a short idle timeout, and so does the bill. The next request may then need a new worker, which must start its container (the app's packaged software) and load the model's weights (many gigabytes of numbers) before it can make an image. The user waits through this \emph{cold start} (Figure~\ref{fig:timeline}), and the app's owner may be billed for it.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1-timeline.pdf}
+\caption{One image after an idle period, drawn to scale. Times are medians for FLUX on the A40 (12 fresh and 9 resumed starts). The billed spans are calculated with Equation~\ref{eq:rule} (Section~\ref{sec:rule}); in the runs, each of these starts made four images.}
+\Description{Two timelines in seconds after the request. Fresh start: 1 second in the queue, not billed; then 5 seconds until the program starts, 4 for basic libraries, 17 to load the model, 2 to load the safety filter, 10 to make the image and 5 idle, all billed, about 43 seconds. Resumed start: 1.5 seconds in the queue, not billed; then under 1 second to wake, 9 to make the image and 5 idle, all billed, about 15 seconds. A note says that the program cannot see the launch delay.}
+\label{fig:timeline}
+\end{figure*}
+
+Customers see little of this. They can check a bill only against their own request times, what their program records, and what the platform's API reports.
+
+This paper measures one commercial platform, Runpod Serverless, using only what a customer can see. The questions came up in running KryloGen, the author's live image app. Runpod offers FlashBoot, which it describes as keeping a worker's state after the worker stops, so that it restarts faster~\cite{runpodsettings}. The study asks five questions:
+
+\begin{enumerate}
+\item \head{FlashBoot.} After 1, 10 or 60 idle minutes, how often does a stopped worker resume?
+\item \head{Start-up.} Where does the time of a full cold start go?
+\item \head{Billing.} How closely can a customer work out the bill from its own records?
+\item \head{GPU.} Is the faster L40S worth its higher price over the A40?
+\item \head{Cost.} What does an image cost when requests are rare?
+\end{enumerate}
+
+Others have tested parts of this. In an open-source benchmark of a speech model, FlashBoot's fast path served 36 of 54 requests sent about every two and a half minutes~\cite{lzicar2026gpuhedge}. A blog post timed four requests with FlashBoot~\cite{shmakov2026flashboot}, and a provider compared the cost of a Qwen image on five platforms, its own and Runpod included~\cite{yankovski2025compared}. Academic work has timed start-up on Modal~\cite{fu2026rethinking} and, as a stand-in for cold starts, requests just after deployment on Google Cloud Run~\cite{russo2025dandelion}. This study sets three idle times, and fixes in advance its tests of FlashBoot and of every bill.
+
+\section{Background}
+\label{sec:background}
+
+\head{Cold starts.} Studies of CPU functions leave a function idle for a set time, call it again and check whether a new instance answers. In this way the SeBS benchmark found that AWS Lambda dropped half of the remaining idle instances every 380~s~\cite{copik2021sebs}. How long idle instances last differs between platforms~\cite{wang2018peeking,lin2026costs}, and it matters because many apps are quiet: on Azure Functions, 45\% of applications ran at most once an hour on average~\cite{shahrad2020wild}.
+
+\head{GPU start-up.} GPU cold starts tend to take longer because a model must load. On a public cloud, the language model Llama2-7B needed more than 40~s to its first output, over half of it to download the weights~\cite{lou2026hydraserve}. The image model Stable Diffusion took 25~s to start, not counting the download of its container and weights~\cite{yu2025torpor}. For vLLM, a server for language models, most of the start-up ran on the CPU: with the weights already in memory, a faster GPU barely shortened the start~\cite{kabakibo2026vllm}. Restoring a saved copy of a program can be faster than starting it from scratch~\cite{ustiugov2021snapshots}, and this now works for GPU programs too~\cite{stoyanov2025criugpu}.
+
+\head{Runpod and FlashBoot.} Runpod bills a worker by the second from its start until it has fully stopped. That covers the cold start and the idle timeout, during which the worker stays ready after its last job, but normally not the download of the container~\cite{runpodpricing}. FlashBoot costs nothing extra, and Runpod does not say how long it keeps a stopped worker~\cite{sarrel2026flashboot}. Its posts describe it in two ways: as a paused container that keeps the model in GPU memory~\cite{sarrel2026flashboot}, and as a snapshot tied to one machine and one version of the container~\cite{vela2026vllm}. In Runpod's own test, with 7 idle minutes between requests, 3 of 8 (first requests included) resumed and started within about a second, against 0 of 8 without FlashBoot~\cite{sarrel2026benchmark}.
+
+\head{Checking bills.} In 2014, billing data from three clouds arrived hours to days late, and two of the clouds made wrong charges~\cite{jellinek2014billing}. The tool Costless predicted the price of one AWS Lambda workflow with an average error of 1.2\%~\cite{elgamal2018costless}. Runpod publishes costs per image for many GPUs, but derives them from generation time and an hourly price, without start-up or idle time~\cite{runpodcomfyui}.
+
+\head{Pre-registration.} Fixing the analysis before the data exist keeps the results from steering the method. In registered reports, reviewers approve the plan first~\cite{ernst2023registered}. This study, like a recent one on the latency of edge hardware~\cite{swami2026preregistered}, only published its plan in advance. It also draws on published principles for reproducible cloud measurements~\cite{papadopoulos2021principles}.
+
+
+\section{Method}
+
+\subsection{Platform and models}
+
+An \emph{endpoint} is one deployment of a model on a GPU type. The two types here, the A40 and the newer, faster L40S, both have 48~GB of memory. Each run created its own endpoint on Runpod Serverless, with at most one worker and a 5~s idle timeout, and deleted it afterwards. Runpod chose the data centre. The four models are FLUX.1 [schnell], Krea 2 Turbo, HiDream-O1-Image~\cite{hidream2026} and Qwen-Image-2512~\cite{qwen2512card}, below called FLUX, Krea, HiDream and Qwen. They ran with KryloGen's settings (Table~\ref{tab:design}). These differ, so the times do not show which model is better.
+
+\begin{table}[t]
+\caption{The runs and the models. Each model had its own endpoint in every group, which makes 12. Bursts and images are totals over the four models. E2 to E4 are the protocol's names. $^{\dagger}$Made at $2016 \times 1152$, then scaled down.}
+\label{tab:design}
+\small
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}llllrr@{}}
+\toprule
+Group & GPU & FlashBoot & Idle time before a burst & Bursts & Images \\
+\midrule
+E2 & A40 & off & 1 min & 40 & 160 \\
+E3 & A40 & on & 1, 10 and 60 min, mixed & 48 & 192 \\
+E4 & L40S & off & 1 min & 40 & 160 \\
+\bottomrule
+\end{tabular}
+
+\vspace{5pt}
+\begin{tabular}{@{}lllr@{}}
+\toprule
+Model & Steps per image & Image size & Weights \\
+\midrule
+FLUX.1 [schnell] & 4 & $1904 \times 1088$ & 34 GB, 16-bit \\
+Krea 2 Turbo & 8 & $1904 \times 1088$ & 36 GB, 16-bit \\
+HiDream-O1-Image & 50, two passes each & $1904 \times 1088^{\dagger}$ & 18 GB, 16-bit \\
+Qwen-Image-2512 & 35, two passes each & $1344 \times 768$ & 37 GB, 8/16-bit \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The containers were KryloGen's too, with the weights inside. Only the start command and a few environment variables changed, to launch a benchmark program. It times each phase of its own start, makes one image per request (a \emph{job}), runs a safety filter, and returns a checksum instead of the image.
+
+\subsection{Runs}
+
+Requests came in bursts of four. The first followed a set idle time, counted from the end of the previous image; each later one followed once the client had seen that the previous image was done. The FlashBoot group mixed its three idle times in one random order, drawn in advance and the same for all four models. All groups used the same 12 prompts and seeds. The first burst on each endpoint followed a set-up period of 15 minutes, or an hour in the FlashBoot group, so the protocol leaves its start out of the FlashBoot results. A calibration run and two pilot runs came first. Their data enter no result; Sections~\ref{sec:rule} and~\ref{sec:advice} only mention their bills.
+
+\subsection{Telling starts apart}
+
+Each launch of the program, a \emph{process}, has an identity and counts its jobs. A client program on the author's computer fetches Runpod's list of workers, every 5~s around a request and every 20 to 40~s otherwise. The job count and the list together label each job (Figure~\ref{fig:flow}). A \emph{warm} job reaches a process that is still running. In a \emph{resumed} start, a worker that had stopped carries on with its old process, so the model need not load again. This label needs two signs: the same process answers after the idle timeout, and the list had shown its worker as stopped. In a \emph{fresh} start, a new process loads everything from the beginning: the full cold start. The \emph{wait} of a job is the time that Runpod reports between its arrival and its pick-up by a worker. Making the image comes on top.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small, >={Stealth[length=4pt]},
+  q/.style={draw=black!55, rounded corners=3pt, align=center, inner sep=3.5pt, text width=2.75cm},
+  r/.style={rounded corners=3pt, align=center, inner sep=3pt, text width=1.72cm, minimum height=1.08cm},
+  l/.style={font=\footnotesize, fill=white, inner sep=1pt}]
+\node[q, text width=4.6cm] (a) at (0,0) {Had this process already served a job? (512 jobs)};
+\node[q] (b) at (-2.1,-1.55) {Had its worker stopped in between?};
+\node[q] (c) at (2.1,-1.55) {Was its container still downloading?};
+\node[r, fill=black!12] (w) at (-3.17,-3.25) {\textbf{Warm}\\383};
+\node[r, fill=blue!16] (s) at (-1.05,-3.25) {\textbf{Resumed}\\29};
+\node[r, fill=orange!28] (f) at (1.05,-3.25) {\textbf{Fresh}\\98};
+\node[r, fill=orange!28] (p) at (3.17,-3.25) {\textbf{Fresh, with download}\\2};
+\draw[->] (a) -- node[l]{yes} (b); \draw[->] (a) -- node[l]{no} (c);
+\draw[->] (b) -- node[l]{no} (w); \draw[->] (b) -- node[l]{yes} (s);
+\draw[->] (c) -- node[l]{no} (f); \draw[->] (c) -- node[l]{yes} (p);
+\end{tikzpicture}
+\caption{How each job was labelled, with the number of jobs (simplified; the supplement gives the exact rules). One resumed job came inside a burst, after Runpod had switched workers.}
+\Description{Decision tree for the 512 jobs. If the process had already served a job and its worker had not stopped in between, the job is warm: 383 jobs. If the worker had stopped, the job is resumed: 29. If the process is new and its container image was not downloading, the start is fresh: 98. If the image was downloading, it is a fresh start with a download: 2.}
+\label{fig:flow}
+\end{figure}
+
+\subsection{Predicting the bill}
+\label{sec:billing-model}
+
+In this paper, the \emph{bill} of an endpoint is its GPU charge: the sum of the hourly records in Runpod's billing API~\cite{runpodbilling}. Disk space added 0.7\% and is left out. Each bill was read at least 2~h and again at least 24~h after its endpoint was deleted. Prices came from Runpod's API at the start of each run: \$1.22 per hour for the A40 and \$1.89 for the L40S.
+
+A \emph{worker run} lasts from the start of a worker until it stops; each endpoint had 10 to 13 of them. For each of them, the protocol's \emph{registered formula} adds up the start-up, the jobs, the pauses between them and the final 5~s of idling, and rounds up to a whole second as Runpod documents~\cite{runpodpricing}. Once the jobs have run, the program's records and Runpod's execution times give all of this except the beginning: the \emph{launch delay}, from the worker start that Runpod reports to the start of the customer's program (Figure~\ref{fig:timeline}). The formula uses one constant for this delay in all fresh starts, and another for resumed starts, because start times read from a list that is fetched only every few seconds were expected to be too coarse. Both constants were estimated from the other 11 bills, never from the bill being predicted.
+
+\subsection{Registered tests}
+
+The protocol was frozen and published on 11 December 2026, eight hours before the first main run~\cite{gupta2026protocol}. It appeared in the author's public GitHub repository, not in an independent registry. The supplement lists this and three other departures from the protocol's text, in procedure or wording; none changes the outcome of a test. The protocol set two tests:
+
+\begin{itemize}
+\item \head{FlashBoot test.} After one idle minute, starts resume more often with FlashBoot on (E3) than off (E2). One-sided Fisher exact test, all models pooled, significance level 0.05.
+\item \head{Billing test.} The registered formula predicts every endpoint's bill to within 1\% or one second per worker run, whichever is larger. One miss fails the test.
+\end{itemize}
+
+By the author's records, both tests date from before the calibration run, though they were not public then; details of the formula were corrected after the first pilot run (supplement). The 1\% limit was a judgement. All other results are descriptive. The protocol does not specify those marked exploratory, the waits, or any cost from Equation~\ref{eq:rule}. Neither the design nor the registered analysis changed after the freeze.
+
+\subsection{Use of AI}
+The author initiated and funded this study, set its limits, approved all runs, shaped and checked the paper, and is responsible for all of it. They used Claude for design, code, runs, analysis and drafting, and Codex for review.
+
+\section{Results}
+
+All 512 jobs finished at the first attempt, within 51 hours. Figure~\ref{fig:timeline} and Table~\ref{tab:cost} leave out the two starts with a download. The 12 endpoints cost \$8.85 including disk space, and the whole study \$9.00.
+
+\subsection{With FlashBoot, most starts resume after minutes, few after an hour}
+
+The FlashBoot test passed. After one idle minute, 14 of 16 starts resumed with FlashBoot on and 0 of 36 with it off ($p < 0.001$). The direction was the same for all four models; Section~\ref{sec:limits} gives a stricter check. With FlashBoot on, resumed starts became rarer after longer idle times: 12 of 16 after 10 minutes, but only 2 of 12 after an hour (Figure~\ref{fig:flashboot}). Longer idle times were not tested with it off.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig3-flashboot.pdf}
+\caption{Share of starts that resumed on the A40. Lines show the uncertainty of each share (95\% Wilson intervals, with starts taken as independent). Below the bars: the idle time before the start, and the median wait of all those starts.}
+\Description{Bar chart. With FlashBoot on, 14 of 16 starts resumed after 1 minute, 12 of 16 after 10 minutes and 2 of 12 after 60 minutes. With FlashBoot off, 0 of 36 resumed after 1 minute. The median waits were 2, 2, 30 and 29 seconds.}
+\label{fig:flashboot}
+\end{figure}
+
+Resumed starts waited far less. After one idle minute, the median wait was 2.0~s with FlashBoot on and 29~s with it off; after an hour with FlashBoot on, it was 30~s. Every resumed start waited between 1.6 and 3.8~s. Every fresh start waited at least 18~s, and the slowest waited 501~s, about 436~s of it while Runpod downloaded the container.
+
+\subsection{Loading the model dominates a fresh start}
+
+Loading the model, with the software libraries that it needs, took a median of 11 to 25~s, or about half to three quarters of a fresh start (Figure~\ref{fig:anatomy}). The faster L40S did not start consistently faster: depending on the model, a typical start took 22 to 37~s on the A40 and 23 to 34~s on the L40S, whose machines (\emph{hosts}) were in another data centre. In 81 of 100 fresh starts, the host already held at least 90\% of the weights in its main memory. The other 19, all on the A40, took 3.2 to 7.5~s longer to load the model, comparing medians for each model (exploratory).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig4-anatomy.pdf}
+\caption{Where a fresh start spends its time, by model and GPU. Each part is a median over 10 to 17 starts, the two with a download included. Basic libraries are PyTorch and Runpod's own, plus the benchmark's check of the host's main memory (median up to 1.3~s); the model's own libraries count as model load.}
+\Description{Stacked bars for four models on two GPUs. Loading the model is the largest part in every bar, 11 to 25 seconds. Totals: FLUX 30 seconds on both GPUs, Krea 30 on the A40 and 33 on the L40S, HiDream 22 and 23, Qwen 37 and 34.}
+\label{fig:anatomy}
+\end{figure}
+
+The launch delay was erratic. Its median was 3.6~s, but it ran from 1.6 to 30~s and passed 8~s in 14 of 100 fresh starts (exploratory).
+
+\subsection{The billing test failed; a simpler rule fits the bills}
+\label{sec:rule}
+
+The registered formula matched 8 of 12 bills, and the test required all 12 (Figure~\ref{fig:bills}). Its four misses ran from $-3.4$\% to $+5.0$\% of the bill. The total hid them: the 12 bills together came within 0.02\% of the predicted cost, because constants estimated from bills tend to make the errors cancel.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig5-bills.pdf}
+\caption{Bill minus prediction for each endpoint. Right of zero, the bill was higher than predicted. The grey bars show the allowed error: 1\% of the bill or 1~s per worker run, whichever is larger. The four labelled points are the misses.}
+\Description{Dot plot of 12 endpoints with two dots each, in per cent of the bill. The registered formula lies outside the allowed error four times: FLUX on the A40 without FlashBoot, plus 5.0 per cent; and on the L40S FLUX, minus 3.4 per cent, HiDream, plus 1.9 per cent, and Qwen, minus 1.5 per cent. All 12 dots of the exploratory rule lie almost exactly on zero.}
+\label{fig:bills}
+\end{figure}
+
+The misses come mainly from the launch delay (exploratory). The formula allowed about 4~s for it. On the endpoint with the largest miss, it was 16 and 27~s in two of the ten starts; on the other three, it averaged 3, 3 and 8~s. With each measured delay in place of the constant, the formula matches 10 bills, and its largest error falls to 1.5\%. The rest comes mainly from rounding each worker run up, and from Runpod's execution times, which are slightly longer than the program's own.
+
+A second registered formula, for comparison only, used the start times that Runpod's list had shown before the pick-up, and estimated the other 27. It also matched 10 bills (supplement).
+
+A simpler rule needs only two clock times per worker run: the reported worker start, which Runpod's list eventually showed for all 129 runs, and the end of the last job on the program's clock. It comes to within 0.3\% of every bill (exploratory, Figure~\ref{fig:bills}):
+\begin{equation}
+\label{eq:rule}
+\text{cost} = \frac{\text{hourly price}}{3600~\text{s}} \sum_{\substack{\text{worker}\\\text{runs}}} \bigl( t_{\text{last job ends}} + 5~\text{s} - t_{\text{worker starts}} \bigr)
+\end{equation}
+The 5~s is the idle timeout, and the worker start is the field \texttt{startedAt} in Runpod's list, read while the worker runs. This is the period that Runpod says it bills~\cite{runpodpricing}, only without the documented rounding: none of the 12 bills comes to a whole number of seconds.
+
+The published protocol shows that this rule had matched both pilot bills to within 3~s (0.7\%). But the tests were already fixed by then, so the rule still needs one of its own, on new bills.
+
+None of the 12 bills changed after its first reading. The two downloads came before the worker start and were not billed. Nor was the time between worker runs with FlashBoot on: 14.9 hours, worth \$18 at the A40's price, on four endpoints whose bills came to \$3.13 (exploratory).
+
+\subsection{The faster GPU makes most warm images cheaper, not single ones}
+
+\begin{table}[t]
+\caption{Time for a warm image and cost per image. Medians over 30 to 66 warm images, 6 to 9 resumed starts and 9 to 17 fresh starts. Warm values count only the execution time that Runpod reports. The other costs follow Equation~\ref{eq:rule} up to the first image of a worker run, or up to the fourth and then divided by four. Bold marks the cheaper GPU, unless the difference lies within its uncertainty. FlashBoot was not tested on the L40S.}
+\label{tab:cost}
+\small
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+ & & & \multicolumn{4}{c}{Cost per image (US cents)} \\
+\cmidrule(l){4-7}
+ & & Warm & & Resumed, & Fresh, & Fresh, \\
+Model & GPU & time (s) & Warm & 1 image & 1 image & 4 images \\
+\midrule
+\csname @@input\endcsname table2-rows.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+The L40S made a warm image in 51\% to 63\% of the A40's time, at 1.55 times the price, so the work on it cost 2\% to 21\% less (Table~\ref{tab:cost}). But a worker is also billed for the pauses between requests, here a median of 1.7~s. With them, each further FLUX image in a burst cost 3\% more on the L40S; the other three models stayed 7\% to 20\% cheaper (exploratory).
+
+A fresh start reverses the picture for single images: start-up takes about as long on either GPU, so it costs more on the L40S. With one image per start, the L40S would have cost 42\% more for FLUX, 33\% more for Krea and 7\% more for HiDream; for Qwen, the 1\% difference lies within its uncertainty (95\% bootstrap interval, $-3$\% to $+5$\%). With four images per start, the L40S was cheaper for the two slow models, HiDream and Qwen. The directions hold when only starts after one idle minute without FlashBoot count, and when the registered formula replaces the rule (supplement).
+
+Fresh starts weigh most on fast models. On the A40, a single FLUX image after a fresh start would have cost about 4.5 times as much as a warm one, and a single Qwen image 1.5 times. After a resumed start, the factors are 1.6 and 1.1.
+
+\section{Discussion}
+
+\subsection{What customers can do}
+\label{sec:advice}
+
+\begin{itemize}
+\item \head{Use FlashBoot for short breaks.} Most starts resumed after 1 or 10 idle minutes, at no extra charge. Do not count on it after an hour.
+\item \head{Stop to save money, not time.} Even after one idle minute without FlashBoot, stopping was cheaper: a fresh start was billed for 21 to 34~s before its first image (medians), against 55~s for staying on for the rest of the minute (exploratory).
+\item \head{Choose the GPU by images per start.} For single images after a fresh start, the A40 would have cost less or about the same. With four per start, the L40S was cheaper for the slow models.
+\item \head{Log each worker's start and the end of its last job.} With these two times, Equation~\ref{eq:rule} matched every bill here (one worker, 5~s idle timeout, exploratory). Use the hourly price: the per-second prices in Runpod's settings guide are 0.3\% (A40) and 0.95\% (L40S) higher~\cite{runpodsettings}. Wait at least two hours before reading a bill: a pilot bill read after 53 minutes was incomplete. Check each endpoint, because errors can cancel in a total.
+\end{itemize}
+
+\subsection{Were the bills wrong?}
+
+Nothing here suggests so. The failed test shows that the registered formula was too simple. The rule fits every bill, but its start times come from Runpod, like the bills themselves. A customer's own clock gives a rougher check: if the count starts 1 to 2~s after the request instead, 10 of 12 bills still match, and the two misses are the endpoints with a download (exploratory).
+
+\subsection{Limits}
+\label{sec:limits}
+
+\head{One customer, three days.} The results describe 12 endpoints on one account over three days in December 2026. Runpod can change its platform without notice.
+
+\head{Small counts.} Each bar in Figure~\ref{fig:flashboot} rests on 12 to 36 starts, and the four FlashBoot endpoints ran on only three hosts, so the starts may not be independent. A stricter comparison of whole endpoints agrees in direction, but with only four pairs it cannot reach the 0.05 level: its result, $p = 0.0625$, is the lowest possible.
+
+\head{Earlier use.} This account had run the same models before, for KryloGen and partly in this study's pilot. A new customer may see more downloads and slower loads.
+
+\head{Fixed order and place.} The three groups ran one after another. Runpod listed the L40S in a US data centre and the A40 in Canadian and Swedish ones. A difference in time or place could look like an effect of FlashBoot or of the GPU. For FlashBoot, place alone is not the reason: on the two hosts that served both A40 groups, 11 of 12 starts resumed after one idle minute with it on, and 0 of 15 with it off (exploratory).
+
+\head{Narrow scope.} The study used one worker and a 5~s idle timeout, and its times leave out sending the image to a user. It says nothing about image quality, heavy traffic or how FlashBoot works inside.
+
+\section{Conclusion}
+
+On Runpod Serverless in December 2026, most starts with FlashBoot resumed after 1 or 10 idle minutes and waited about 2~s, while a fresh start waited about 30~s. After an hour, most did not resume. The registered billing formula failed its test, mainly because it treated the launch delay of fresh starts, 1.6 to 30~s, as fixed. Charging from the worker start that Runpod reports to the end of the idle timeout gives every bill to within 0.3\%, but this rule still needs a registered test on new bills. The faster GPU paid off for the slow models at four images per start, not for single images.
+
+\section*{Data and code}
+{\emergencystretch=3em The protocol, code, cleaned data and supplement are at \href{https://github.com/Genesis3800/krylogen-benchmarks}{github.com/\allowbreak Genesis3800/\allowbreak krylogen-benchmarks} and archived on Zenodo (\href{https://doi.org/10.5281/zenodo.25345329}{doi.org/\allowbreak 10.5281/\allowbreak zenodo.25345329}). KryloGen's containers are not part of the release, so repeating the runs needs other ones. The code is under the MIT licence; the data and this paper are under CC BY 4.0.\par}
+
+\section*{Funding, interests and ethics}
+The author paid for this study and runs KryloGen on the same Runpod account. Runpod provided the paid service and had no other part in the study. The benchmark used only endpoints created for it and 12 synthetic prompts that depict no people. No user data was involved.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\end{document}

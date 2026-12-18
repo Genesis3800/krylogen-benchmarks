@@ -1,0 +1,45 @@
+{
+  "endpoint_ids": [
+    "ep-f0732dfca4"
+  ],
+  "query": {
+    "bucketSize": "hour",
+    "endTime": "2026-12-10T04:10:15Z",
+    "serverlessId": "ep-f0732dfca4",
+    "startTime": "2026-12-10T01:54:15Z"
+  },
+  "raw_response_sha256": "fb5f59704659a758a5757badc950797c9d4a3bff403abc981e7a9f995f104b8d",
+  "read_wall": 1796875814.169777,
+  "response": {
+    "metadata": {
+      "query": {
+        "bucketSize": "hour",
+        "endTime": "2026-12-10T05:00:00Z",
+        "serverlessId": "ep-f0732dfca4",
+        "startTime": "2026-12-10T01:00:00Z"
+      },
+      "recordCount": 1,
+      "totals": {
+        "cpuAmount": 0,
+        "diskAmount": 0.0009259259095415473,
+        "feeAmount": 0,
+        "gpuAmount": 0.02539091184735298,
+        "totalAmount": 0.02631683775689453
+      },
+      "uniqueServerlessCount": 1
+    },
+    "records": [
+      {
+        "cpuAmount": 0,
+        "diskAmount": 0.0009259259095415473,
+        "endTime": "2026-12-10T04:00:00Z",
+        "feeAmount": 0,
+        "gpuAmount": 0.02539091184735298,
+        "serverlessId": "ep-f0732dfca4",
+        "startTime": "2026-12-10T03:00:00Z",
+        "totalAmount": 0.02631683775689453
+      }
+    ]
+  },
+  "run_id": "e1-schnell-20261210T025357Z"
+}

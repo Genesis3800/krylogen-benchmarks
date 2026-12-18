@@ -1,0 +1,95 @@
+{
+  "endpoint_ids": [
+    "ep-81e851497a"
+  ],
+  "query": {
+    "bucketSize": "hour",
+    "endTime": "2026-12-13T06:15:10Z",
+    "serverlessId": "ep-81e851497a",
+    "startTime": "2026-12-12T21:46:31Z"
+  },
+  "raw_response_sha256": "96c3eb3ab6e4b8e6a271ac618f8dcfbde405d8ebea49089fe86d20d6f2912ea5",
+  "read_wall": 1797142509.786896,
+  "response": {
+    "metadata": {
+      "query": {
+        "bucketSize": "hour",
+        "endTime": "2026-12-13T07:00:00Z",
+        "serverlessId": "ep-81e851497a",
+        "startTime": "2026-12-12T21:00:00Z"
+      },
+      "recordCount": 6,
+      "totals": {
+        "cpuAmount": 0,
+        "diskAmount": 0.006481481366790831,
+        "feeAmount": 0,
+        "gpuAmount": 0.8853702624328434,
+        "totalAmount": 0.8918517437996343
+      },
+      "uniqueServerlessCount": 1
+    },
+    "records": [
+      {
+        "cpuAmount": 0,
+        "diskAmount": 0.0009259259095415473,
+        "endTime": "2026-12-13T00:00:00Z",
+        "feeAmount": 0,
+        "gpuAmount": 0.14617497846484184,
+        "serverlessId": "ep-81e851497a",
+        "startTime": "2026-12-12T23:00:00Z",
+        "totalAmount": 0.1471009043743834
+      },
+      {
+        "cpuAmount": 0,
+        "diskAmount": 0.0009259259095415473,
+        "endTime": "2026-12-13T01:00:00Z",
+        "feeAmount": 0,
+        "gpuAmount": 0.03887801058590412,
+        "serverlessId": "ep-81e851497a",
+        "startTime": "2026-12-13T00:00:00Z",
+        "totalAmount": 0.03980393649544567
+      },
+      {
+        "cpuAmount": 0,
+        "diskAmount": 0,
+        "endTime": "2026-12-13T02:00:00Z",
+        "feeAmount": 0,
+        "gpuAmount": 0.03833172284066677,
+        "serverlessId": "ep-81e851497a",
+        "startTime": "2026-12-13T01:00:00Z",
+        "totalAmount": 0.03833172284066677
+      },
+      {
+        "cpuAmount": 0,
+        "diskAmount": 0.0018518518190830946,
+        "endTime": "2026-12-13T03:00:00Z",
+        "feeAmount": 0,
+        "gpuAmount": 0.289381290320307,
+        "serverlessId": "ep-81e851497a",
+        "startTime": "2026-12-13T02:00:00Z",
+        "totalAmount": 0.2912331421393901
+      },
+      {
+        "cpuAmount": 0,
+        "diskAmount": 0.0018518518190830946,
+        "endTime": "2026-12-13T04:00:00Z",
+        "feeAmount": 0,
+        "gpuAmount": 0.23107917979359627,
+        "serverlessId": "ep-81e851497a",
+        "startTime": "2026-12-13T03:00:00Z",
+        "totalAmount": 0.23293103161267936
+      },
+      {
+        "cpuAmount": 0,
+        "diskAmount": 0.0009259259095415473,
+        "endTime": "2026-12-13T05:00:00Z",
+        "feeAmount": 0,
+        "gpuAmount": 0.14152508042752743,
+        "serverlessId": "ep-81e851497a",
+        "startTime": "2026-12-13T04:00:00Z",
+        "totalAmount": 0.14245100633706897
+      }
+    ]
+  },
+  "run_id": "e3-hidream-20261212T224622Z"
+}

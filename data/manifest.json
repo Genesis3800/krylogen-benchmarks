@@ -1,0 +1,444 @@
+{
+  "dropped": {
+    "bill": {
+      "response.records.diskSpaceBilledGb": 93,
+      "response.records.timeBilledMs": 93
+    },
+    "create_pending": {
+      "body_sha256": 14
+    },
+    "endpoint_created": {
+      "body_sha256": 14,
+      "response": 14
+    },
+    "job_done": {
+      "output.job.score": 528,
+      "output.job.verdict": 528,
+      "output.startup.residency.classifier_fraction": 102
+    },
+    "run_start": {
+      "approval_token": 14
+    },
+    "status": {
+      "body.output.job.score": 528,
+      "body.output.job.verdict": 528,
+      "body.output.startup.residency.classifier_fraction": 102
+    }
+  },
+  "files": [
+    {
+      "bytes": 1213,
+      "path": "bills/acct1/e1-krea-20261210T191042Z--ep0--20261210T214354Z.json",
+      "sha256": "32db0f9b7effebeb4b37d86bee600566e310b68e5da3609f2b2394fc5b85d271"
+    },
+    {
+      "bytes": 1213,
+      "path": "bills/acct1/e1-krea-20261210T191042Z--ep0--20261211T194353Z.json",
+      "sha256": "32f77832489160b57a17fbd1b5e1afe058738d2f989be1bea3309cb525e5fb64"
+    },
+    {
+      "bytes": 1214,
+      "path": "bills/acct1/e1-krea-20261210T191042Z--ep0--20261215T155841Z.json",
+      "sha256": "1b1f38964ab8096e83343f1c659cd397fd31a5d31906eb5de898ebd4f3d10742"
+    },
+    {
+      "bytes": 1216,
+      "path": "bills/acct1/e1-schnell-20261210T025357Z--ep0--20261210T041014Z.json",
+      "sha256": "19897abceed6197a28c2ab4275f99d5c3f9c0f1f6534ecb1b0c65d824a0ad255"
+    },
+    {
+      "bytes": 1214,
+      "path": "bills/acct1/e1-schnell-20261210T025357Z--ep0--20261210T145045Z.json",
+      "sha256": "22e74822bbe46580e075ef0db0266e8a8b35a87b9b4622308d89357cd3737ade"
+    },
+    {
+      "bytes": 1214,
+      "path": "bills/acct1/e1-schnell-20261210T025357Z--ep0--20261210T184243Z.json",
+      "sha256": "0dc4fa647c22dfe65cbf2bc465e19e376fdfff2c64f927cf2e657b9c5a93c1b3"
+    },
+    {
+      "bytes": 1214,
+      "path": "bills/acct1/e1-schnell-20261210T025357Z--ep0--20261211T031850Z.json",
+      "sha256": "fb0379afeaf325f16af6fc3be6ba26bc1af6309f696e0676cee8db5ebd199a75"
+    },
+    {
+      "bytes": 1214,
+      "path": "bills/acct1/e1-schnell-20261210T025357Z--ep0--20261215T155839Z.json",
+      "sha256": "f19926c8ce85b5c4fb3ebe817ea7b2c557a9b2e74fd7b5ee482258bfebfd0b8a"
+    },
+    {
+      "bytes": 1514,
+      "path": "bills/acct1/e2-hidream-20261212T015749Z--ep0--20261212T050200Z.json",
+      "sha256": "931a14c300122010fc1f85b08a633f4b0d45715da1c6c0b5a8915c9036414173"
+    },
+    {
+      "bytes": 1514,
+      "path": "bills/acct1/e2-hidream-20261212T015749Z--ep0--20261213T041341Z.json",
+      "sha256": "c7fc1b93f69a71142f840555cf4a63cd5c4b89e3770765b2ffc2dc3c4b8b17e9"
+    },
+    {
+      "bytes": 1515,
+      "path": "bills/acct1/e2-hidream-20261212T015749Z--ep0--20261215T155847Z.json",
+      "sha256": "d9075364a63c2a84ae72a00e1094cff5676b3f899ef43e1752ad3fccbc38afb8"
+    },
+    {
+      "bytes": 1210,
+      "path": "bills/acct1/e2-krea-20261212T050202Z--ep0--20261212T075429Z.json",
+      "sha256": "ed0dc6e5ad2b2592a3d4b2f8877cb0ce1ed10fa53e1d51707a9cdb5457dc3b5e"
+    },
+    {
+      "bytes": 1209,
+      "path": "bills/acct1/e2-krea-20261212T050202Z--ep0--20261213T055430Z.json",
+      "sha256": "a5722321f08c620899b479728d23e11b585f291b2d3e58d5dca96f2b46813a0e"
+    },
+    {
+      "bytes": 1210,
+      "path": "bills/acct1/e2-krea-20261212T050202Z--ep0--20261215T155849Z.json",
+      "sha256": "52572bf87e0deb1b09903849887af3d36405812f6253af05e76b964c16b30359"
+    },
+    {
+      "bytes": 1527,
+      "path": "bills/acct1/e2-qwen-20261211T223034Z--ep0--20261212T015747Z.json",
+      "sha256": "bb1748d2a5b76ee8073c9b3ab1ef5383b84f893cad689fc3a8b4e6615c896b02"
+    },
+    {
+      "bytes": 1525,
+      "path": "bills/acct1/e2-qwen-20261211T223034Z--ep0--20261213T041339Z.json",
+      "sha256": "1160b871061d4f3e76bd94f2f359dcaa46f784b2f8386838e522a081faf12d38"
+    },
+    {
+      "bytes": 1527,
+      "path": "bills/acct1/e2-qwen-20261211T223034Z--ep0--20261215T155845Z.json",
+      "sha256": "8461df015ef9c7b398675961a63aaa123f03722d932f2fb5163eaa185f9a7e49"
+    },
+    {
+      "bytes": 1208,
+      "path": "bills/acct1/e2-schnell-20261211T194356Z--ep0--20261211T223032Z.json",
+      "sha256": "6c2710893a215e474a28c7d38d447c7ed93f06f98952b9e68b43740e32007eef"
+    },
+    {
+      "bytes": 1207,
+      "path": "bills/acct1/e2-schnell-20261211T194356Z--ep0--20261212T204451Z.json",
+      "sha256": "489d13b3ca3c73a6069dbdeeec8f5a791cd70ac549643e17ac6c0c47f7b1fee0"
+    },
+    {
+      "bytes": 1208,
+      "path": "bills/acct1/e2-schnell-20261211T194356Z--ep0--20261215T155843Z.json",
+      "sha256": "120f298b18e4887ab4589513fdc63678f701664aecf807d4f92d9c0420a9d1de"
+    },
+    {
+      "bytes": 2809,
+      "path": "bills/acct1/e3-hidream-20261212T224622Z--ep0--20261213T061509Z.json",
+      "sha256": "7d5eac312fdaecbf28698c1a870999d66f947af67c7f455b60989daf7990a14a"
+    },
+    {
+      "bytes": 2810,
+      "path": "bills/acct1/e3-hidream-20261212T224622Z--ep0--20261214T041509Z.json",
+      "sha256": "68ea556d230698b23f1a4f83c190d2505c67bf4826c458702dd5589654bbcba5"
+    },
+    {
+      "bytes": 2488,
+      "path": "bills/acct1/e3-krea-20261213T061511Z--ep0--20261213T132917Z.json",
+      "sha256": "bb8e9f21b940fb313bf4c6c0dc8bbe3a2ad8b48aa8b3657944d55a6a0e3d97e9"
+    },
+    {
+      "bytes": 2488,
+      "path": "bills/acct1/e3-krea-20261213T061511Z--ep0--20261215T155625Z.json",
+      "sha256": "02be7f6788e4f2a6aa106fd60d7a0d76dd066b2efcce163a98e7c0312757f501"
+    },
+    {
+      "bytes": 2825,
+      "path": "bills/acct1/e3-qwen-20261212T145047Z--ep0--20261212T224621Z.json",
+      "sha256": "1624722a41aa963d9f9657ee7c3f1b558aeb7305bc2ca2d94c3ceaa48acef6d2"
+    },
+    {
+      "bytes": 2824,
+      "path": "bills/acct1/e3-qwen-20261212T145047Z--ep0--20261213T204621Z.json",
+      "sha256": "0cb0d00b3dc0910e462830188f023570e6f78736625be72745d9fdce03b26bae"
+    },
+    {
+      "bytes": 2825,
+      "path": "bills/acct1/e3-qwen-20261212T145047Z--ep0--20261215T155854Z.json",
+      "sha256": "a7daac36802ceb6214d7b04a80a8834395baa91ca38284da65001ee1b2b34fa3"
+    },
+    {
+      "bytes": 2454,
+      "path": "bills/acct1/e3-schnell-20261212T075431Z--ep0--20261212T145045Z.json",
+      "sha256": "04aacab089285c41f2acd879c4f2596c934eee836e6fbc503846c4e8a8720289"
+    },
+    {
+      "bytes": 2455,
+      "path": "bills/acct1/e3-schnell-20261212T075431Z--ep0--20261213T125045Z.json",
+      "sha256": "910c23ec275732846f2ffdc425a933c515f41f22a2b6d5f3706be3b784d26cf7"
+    },
+    {
+      "bytes": 2454,
+      "path": "bills/acct1/e3-schnell-20261212T075431Z--ep0--20261215T155852Z.json",
+      "sha256": "56ad808e9068e86214ff25b755807817889ad81c0cbcbdeccb8a053eddf40e24"
+    },
+    {
+      "bytes": 1210,
+      "path": "bills/acct1/e4-hidream-20261213T190735Z--ep0--20261213T215611Z.json",
+      "sha256": "c6730786e7c7257e07cf7bf4f594e3eea404e0bf7018b92f8816b30e952f7767"
+    },
+    {
+      "bytes": 1210,
+      "path": "bills/acct1/e4-hidream-20261213T190735Z--ep0--20261215T155632Z.json",
+      "sha256": "6007e4a7f5b107fb99a80ab7becb98052ea72deaa161f35e8e9d1457447a0bdf"
+    },
+    {
+      "bytes": 1207,
+      "path": "bills/acct1/e4-krea-20261213T215613Z--ep0--20261214T004056Z.json",
+      "sha256": "95d344aa4b15daef052a9345247a257ca5aa1e5b7f128a4021271c8cf85d2f32"
+    },
+    {
+      "bytes": 1207,
+      "path": "bills/acct1/e4-krea-20261213T215613Z--ep0--20261215T155634Z.json",
+      "sha256": "62c516febc38ddc1dccbb4ccb6743e4ca96bfd58198c7ec51829d031019d3040"
+    },
+    {
+      "bytes": 1510,
+      "path": "bills/acct1/e4-qwen-20261213T160601Z--ep0--20261213T190732Z.json",
+      "sha256": "75e6e8bd96ac480e58ab7fa855663a9cec81e37884a79b392a8bf112c267e156"
+    },
+    {
+      "bytes": 1510,
+      "path": "bills/acct1/e4-qwen-20261213T160601Z--ep0--20261215T155630Z.json",
+      "sha256": "a7df3088622f2752dbfe8b1b00f2118c66f94eb43fb8c2ae2b1b5f20d06d8663"
+    },
+    {
+      "bytes": 1539,
+      "path": "bills/acct1/e4-schnell-20261213T132919Z--ep0--20261213T160559Z.json",
+      "sha256": "0f2dd13be161ebe5b899056b07b1886c3d57c11de1bdb5eaa9eee6a0ec076a01"
+    },
+    {
+      "bytes": 1539,
+      "path": "bills/acct1/e4-schnell-20261213T132919Z--ep0--20261215T155627Z.json",
+      "sha256": "c4e0954160241b911f42cea220fde4c6e0867146c92abf3015347c2573efbddf"
+    },
+    {
+      "bytes": 170614,
+      "path": "runs/e1-krea-20261210T191042Z/events.jsonl",
+      "sha256": "b25a371902e8d9b82eccfc6ee9eae60f28aad9f9081836c85ecb26719af71a79"
+    },
+    {
+      "bytes": 114029,
+      "path": "runs/e1-schnell-20261210T025357Z/events.jsonl",
+      "sha256": "08eaf5ae96eadbb738b4b92baee339dbddf7d5ef12e3b5bfcd08fe66407f0e90"
+    },
+    {
+      "bytes": 784283,
+      "path": "runs/e2-hidream-20261212T015749Z/events.jsonl",
+      "sha256": "d4761fc456b95cade051c8f0b1d0358fb9f50946a4bf949d42f0e1655f89065e"
+    },
+    {
+      "bytes": 649802,
+      "path": "runs/e2-krea-20261212T050202Z/events.jsonl",
+      "sha256": "766c9f7859c2d4fa411b2cd27fd9e84338a08b24259d8bedf7c7f11a9d38dbe2"
+    },
+    {
+      "bytes": 1031922,
+      "path": "runs/e2-qwen-20261211T223034Z/events.jsonl",
+      "sha256": "690ef9d641fa0435a32e24463af89d8c5597031c8d2a9c4093dd0c6410287a5f"
+    },
+    {
+      "bytes": 525032,
+      "path": "runs/e2-schnell-20261211T194356Z/events.jsonl",
+      "sha256": "febcda98a809c310ffb441831e47cd35e72cebdafd34e6401dc8be0c9c20bda4"
+    },
+    {
+      "bytes": 1108515,
+      "path": "runs/e3-hidream-20261212T224622Z/events.jsonl",
+      "sha256": "4f5254a7d76b3890f1eeb7b57c5f6f1b468fbd08610d280bd2c97ef8eb042206"
+    },
+    {
+      "bytes": 948610,
+      "path": "runs/e3-krea-20261213T061511Z/events.jsonl",
+      "sha256": "ae520a3c134114fd7aeeccad259ce287484b4d136f8d584709a664f0a986aaf4"
+    },
+    {
+      "bytes": 1312410,
+      "path": "runs/e3-qwen-20261212T145047Z/events.jsonl",
+      "sha256": "eabfa3bf54b8eebccf40f1a3d55ce2f74bab0fee4be2dd1c63d42a3d2d5a8f43"
+    },
+    {
+      "bytes": 809035,
+      "path": "runs/e3-schnell-20261212T075431Z/events.jsonl",
+      "sha256": "c2342d2ed7701e64988eb618b91ba80df1af46c74fd344ad03eaa1f9c5e34a38"
+    },
+    {
+      "bytes": 605419,
+      "path": "runs/e4-hidream-20261213T190735Z/events.jsonl",
+      "sha256": "e37b15fa3656792cf9716acc3699057241b5099924ed8d4e178511792d261a84"
+    },
+    {
+      "bytes": 561701,
+      "path": "runs/e4-krea-20261213T215613Z/events.jsonl",
+      "sha256": "d549e5ab2094697728175aa45ee7aaa86dddeb4d01d5bb3610bafe0b75d844ce"
+    },
+    {
+      "bytes": 742258,
+      "path": "runs/e4-qwen-20261213T160601Z/events.jsonl",
+      "sha256": "6a93e317f038035568f908b1baaa3712bf733cd11572e665825c3617f5d32327"
+    },
+    {
+      "bytes": 479925,
+      "path": "runs/e4-schnell-20261213T132919Z/events.jsonl",
+      "sha256": "dcb6a4499bc65eed78581e766b01e4b1b3f52b7ce68484d01eccc8cda0aae291"
+    },
+    {
+      "bytes": 7697,
+      "path": "bill-fields.csv",
+      "sha256": "285a4bbd4b4d06cce5f01a5c6aeecf6cce3f4440e682ddf4f6f8754d9890a1fe"
+    }
+  ],
+  "first_e0_protocol_confirmatory_sha256": "e8957de14db61c71642acaa94ab4e7a0a58f3440104e48025084c0615a150045",
+  "generator": "s2zbench.sanitize 0.1.0",
+  "notes": [
+    "every endpoint id in the export is one the harness created and recorded in its run state",
+    "each event keeps only the fields of its type's allow-list (ARCHITECTURE v0.5, sanitize); every other key was dropped and is counted under 'dropped' by event type and dotted path",
+    "runs of the calibration arm (E0) and their bills are never exported",
+    "only counted bill reads (bills/<account>/<read>.json) are exported: a read made while the account identity did not match counts for nothing and is left out, and so is any other file below the bills folder; each is counted under dropped['bill'] as '(read under an identity mismatch)' or '(file outside bills/<account>/)'",
+    "torn counts each exported run's .torn sidecars and the fragments moved into them in the private data; the sidecars are never exported, so analysis reads these counts from here",
+    "after the export, three fields that no analysis reads were removed from the job_done and status events; they are listed under policy_dropped",
+    "bill-fields.csv was added after the export; it holds the two fields of the bills that the export drops"
+  ],
+  "policy_dropped": {
+    "create_pending": [
+      "body_sha256"
+    ],
+    "endpoint_created": [
+      "body_sha256",
+      "response"
+    ],
+    "job_done": [
+      "output.job.score",
+      "output.job.verdict",
+      "output.startup.residency.classifier_fraction"
+    ],
+    "run_start": [
+      "approval_token"
+    ],
+    "status": [
+      "body.output.job.score",
+      "body.output.job.verdict",
+      "body.output.startup.residency.classifier_fraction"
+    ]
+  },
+  "pseudonyms": {
+    "form": "<kind>-<first 10 hex digits of HMAC-SHA256(private salt, raw id)>",
+    "kinds": {
+      "boot": "boot_id",
+      "ep": "endpoint_id",
+      "job": "job_id",
+      "proc": "proc_uuid",
+      "tpl": "template_id",
+      "wk": "worker_id"
+    }
+  },
+  "replaced": [
+    "image references and digests -> model keys",
+    "home-folder paths -> <local>/<file name>",
+    "proc.gpu_uuid_hash -> the first 16 hex digits of HMAC-SHA256(private salt, value)",
+    "proc.pid1_cmdline -> [basename of its first argument]",
+    "a platform error kept as text -> clipped to 600 characters",
+    "each bill's response text -> the parsed JSON object, allow-listed, ids pseudonymised",
+    "each bill's sha256 -> raw_response_sha256 = HMAC-SHA256(private salt, that sha256)",
+    "every file in a run directory other than events.jsonl, including the API log -> not exported"
+  ],
+  "runs": [
+    "e1-krea-20261210T191042Z",
+    "e1-schnell-20261210T025357Z",
+    "e2-hidream-20261212T015749Z",
+    "e2-krea-20261212T050202Z",
+    "e2-qwen-20261211T223034Z",
+    "e2-schnell-20261211T194356Z",
+    "e3-hidream-20261212T224622Z",
+    "e3-krea-20261213T061511Z",
+    "e3-qwen-20261212T145047Z",
+    "e3-schnell-20261212T075431Z",
+    "e4-hidream-20261213T190735Z",
+    "e4-krea-20261213T215613Z",
+    "e4-qwen-20261213T160601Z",
+    "e4-schnell-20261213T132919Z"
+  ],
+  "schema": "s2zb.public.v3",
+  "settled_runs": [
+    "e1-krea-20261210T191042Z",
+    "e1-schnell-20261210T025357Z",
+    "e2-hidream-20261212T015749Z",
+    "e2-krea-20261212T050202Z",
+    "e2-qwen-20261211T223034Z",
+    "e2-schnell-20261211T194356Z",
+    "e3-hidream-20261212T224622Z",
+    "e3-krea-20261213T061511Z",
+    "e3-qwen-20261212T145047Z",
+    "e3-schnell-20261212T075431Z",
+    "e4-hidream-20261213T190735Z",
+    "e4-krea-20261213T215613Z",
+    "e4-qwen-20261213T160601Z",
+    "e4-schnell-20261213T132919Z"
+  ],
+  "torn": {
+    "by_run": {
+      "e1-krea-20261210T191042Z": {
+        "fragments": 0,
+        "sidecars": 0
+      },
+      "e1-schnell-20261210T025357Z": {
+        "fragments": 0,
+        "sidecars": 0
+      },
+      "e2-hidream-20261212T015749Z": {
+        "fragments": 0,
+        "sidecars": 0
+      },
+      "e2-krea-20261212T050202Z": {
+        "fragments": 0,
+        "sidecars": 0
+      },
+      "e2-qwen-20261211T223034Z": {
+        "fragments": 0,
+        "sidecars": 0
+      },
+      "e2-schnell-20261211T194356Z": {
+        "fragments": 0,
+        "sidecars": 0
+      },
+      "e3-hidream-20261212T224622Z": {
+        "fragments": 0,
+        "sidecars": 0
+      },
+      "e3-krea-20261213T061511Z": {
+        "fragments": 0,
+        "sidecars": 0
+      },
+      "e3-qwen-20261212T145047Z": {
+        "fragments": 0,
+        "sidecars": 0
+      },
+      "e3-schnell-20261212T075431Z": {
+        "fragments": 0,
+        "sidecars": 0
+      },
+      "e4-hidream-20261213T190735Z": {
+        "fragments": 0,
+        "sidecars": 0
+      },
+      "e4-krea-20261213T215613Z": {
+        "fragments": 0,
+        "sidecars": 0
+      },
+      "e4-qwen-20261213T160601Z": {
+        "fragments": 0,
+        "sidecars": 0
+      },
+      "e4-schnell-20261213T132919Z": {
+        "fragments": 0,
+        "sidecars": 0
+      }
+    },
+    "fragments": 0,
+    "sidecars": 0
+  }
+}

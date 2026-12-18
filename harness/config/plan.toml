@@ -1,0 +1,228 @@
+# Experiment plan for scale-to-zero-bench: arms E0-E4 exactly as PROTOCOL.md section 4.
+#
+# This file is public. It holds no account, endpoint, image or registry identifier; those live
+# in private/private.toml (template: config/private.example.toml).
+#
+# `bin/s2zb plan --arm X --model M` prints the approval token for one run (one arm, one model)
+# and stores the approval document the token hashes. The token covers the canonical JSON of the
+# arm's part of this plan (its settings, the global settings, its GPU, its models with their
+# bounds and its schedule), plus the model's image digest, the account, the SHA-256 of
+# PROTOCOL.md and of the handler, the attempt number, the code hash and the git commit, for
+# E2-E4 the confirmatory freeze, and the owner's --cannot-run statements (PROTOCOL 5.1). Any
+# change to those needs a new approval. Unknown keys are errors.
+#
+# Code ceilings bound this file: [global] cap_usd <= constants.GLOBAL_CAP_USD, each arm's cap_usd
+# <= constants.ARM_CAPS_USD[arm id], and the arm ids are exactly the keys of ARM_CAPS_USD (E0-E4).
+# This file may lower a cap, never raise one. The attempt limit is a code ceiling too
+# (constants.MAX_ATTEMPTS, E2-E4 only), not a key of this file.
+
+[global]
+# The global spend cap across all arms (USD, worst-case rates). The code ceiling is 30; since v0.7
+# the plan stops the study at 25, the amount the owner's standing approval covers (PROTOCOL 4, 5.1).
+cap_usd = 25.0
+poll_status_s = 1.0            # /status poll interval while a job is not terminal
+poll_workers_fast_s = 5.0      # worker-list poll interval within fast_window_s of a submit
+poll_workers_slow_s = 30.0     # mean of the slow worker-list poll intervals (PROTOCOL 5.5)
+# PROTOCOL 5.5: outside the fast windows each worker-list poll interval is drawn uniformly from
+# poll_workers_slow_s - this to poll_workers_slow_s + this (20 s to 40 s, mean 30 s), seeded per
+# run, so the slow cadence cannot lock onto a periodic flap of parked rows. At least 0 and below
+# poll_workers_slow_s, so every interval stays positive.
+poll_workers_slow_jitter_s = 10.0  # PROTOCOL 5.5: slow polls 20-40 s apart
+fast_window_s = 120            # how long after a submit the worker list is polled fast (s)
+gap_tolerance_s = 2.0          # an episode whose actual gap is off by more is flagged
+capacity_censor_s = 2700       # cancel a start that waits longer (45 min) and record it censored
+max_consecutive_failures = 3   # stop the run after this many failed jobs in a row
+unhealthy_stop_s = 600         # stop the run if a worker stays UNHEALTHY this long
+# PROTOCOL 6 scale-down rule: with no job open, a worker still confirmed awake (PROTOCOL 3.2: listed
+# RUNNING, UNHEALTHY or a status outside the known set, or IDLE with an advancing container clock,
+# at two usable polls at least 40 s apart) longer than the idle timeout + 2 s + scale_down_stop_s
+# after the last job ended (before the first job: after the endpoint was verified) stops the run;
+# such a worker bills the whole gap, and the run no longer measures a start regime. Steady IDLE
+# (a worker listed IDLE without a container clock) fires it too once its stretch spans more than
+# scale_down_stop_s. Teardown is exempt (its drain waits for a running worker on purpose).
+scale_down_stop_s = 300        # PROTOCOL 6 scale-down rule: 5 minutes
+projection_margin = 1.1        # projected worst cases and per-job worst cases are multiplied by this
+noop_max_s = 5                 # pre-registered worst case of one no-op job (s)
+job_ttl_margin_s = 300         # job policy.ttl = capacity_censor_s + timeout_ms/1000 + this (s)
+max_api_sleep_s = 60           # the API client never sleeps longer inside one call; it raises Throttled
+teardown_drain_s = 120         # teardown waits up to this long for workers to stop before DELETE
+management_floor_fraction = 0.2  # leave at least this share of each management rate-limit window unused
+# PROTOCOL 4 (Pre-stage wait): episode 0 of E1-E4 waits max(its scheduled gap, prestage_s) after
+# the endpoint was verified, so the image pre-pull after creation (5.5 to 14 min in the owner's
+# records) stays out of the measured starts. The schedule (and so the token) carries the wait.
+prestage_s = 900
+# PROTOCOL 3.2: whether an up row listed INITIALIZING counts as possibly billing; true is the
+# strict default. While true, each E1-E4 projected worst case gains the pre-stage term
+# (prestage_s x workers.max x projection_margin at the worst rate; PROTOCOL 4). The E0 and E1
+# bills decide its value for E2-E4 at the confirmatory freeze.
+bill_initializing = true
+prompt_seed_base = 1000        # seed = prompt_seed_base + prompt index
+# Twelve fixed synthetic prompts that depict no people. Episode k uses prompts 4k..4k+3
+# (mod 12), so the same prompt and seed pairs recur across arms and comparisons are paired.
+prompts = [
+    "A misty pine forest at dawn, soft golden light between the trunks, photorealistic",
+    "A red and white lighthouse on a rocky headland under a stormy sky, waves breaking on the rocks",
+    "A ceramic bowl of lemons and limes on a weathered wooden table, natural window light, still life",
+    "Snow-capped mountains reflected in a calm alpine lake at sunrise, wide-angle landscape",
+    "An arched stone bridge over a narrow river in autumn, orange leaves floating on the water",
+    "A brass pocket watch lying open on an old leather-bound book, macro photograph, shallow depth of field",
+    "A desert canyon with layered red sandstone walls under a clear blue sky, midday sun",
+    "A red fox sitting in a snowy meadow at the edge of a birch wood, winter light",
+    "A white domed observatory on a hilltop under a starry night sky, long exposure",
+    "A rustic sourdough loaf with one slice cut, on a flour-dusted board, warm kitchen light",
+    "A field of sunflowers stretching to the horizon under tall summer clouds",
+    "A tabby cat asleep on a knitted blanket beside a rain-streaked window",
+]
+
+# GPUs: serverless pools, minus exact catalog type ids. In the December 2026 catalog this
+# leaves one type per pool (A40; L40S), so every worker of an arm runs on the same GPU type.
+# preflight re-checks these against the live catalog (each excluded type exists in a listed
+# pool, at least one type remains, every Blackwell type in the pools is excluded).
+[gpus.A40]
+pools = ["AMPERE_48"]
+excluded_types = ["NVIDIA RTX A6000"]
+
+[gpus.L40S]
+pools = ["ADA_48_PRO"]
+excluded_types = [
+    "NVIDIA L40",
+    "NVIDIA RTX 6000 Ada Generation",
+    "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+]
+
+# Models: the owner's production images. model_id must equal the image's own MODEL_ID.
+# convention picks the launch command (ARCHITECTURE.md "GPU images"); min_cuda is the image's
+# CUDA floor; timeout_ms is the per-job execution timeout (900 s for every text model).
+# Pre-registered bounds in seconds (PROTOCOL section 4; A40 values, also used for L40S):
+#   start_max_s       plausible worst start: run projections and the per-submit spend check
+#   run_max_s         plausible worst handler time of one job: projections and the per-submit check
+#   expected_start_s  expected start: descriptive only (the expected-spend line of `plan`)
+#   expected_run_s    expected handler time of one job: descriptive only (expected spend)
+[models.schnell]
+model_id = "black-forest-labs/FLUX.1-schnell"
+convention = "v2-nvidia"
+min_cuda = "12.4"
+timeout_ms = 900000
+disk_gb = 80
+needs_registry = false
+start_max_s = 180
+run_max_s = 25
+expected_start_s = 40
+expected_run_s = 10
+
+[models.qwen]
+model_id = "Qwen/Qwen-Image-2512"
+convention = "v3-venv"
+min_cuda = "12.8"
+timeout_ms = 900000
+disk_gb = 80
+needs_registry = false
+start_max_s = 180
+run_max_s = 130
+expected_start_s = 40
+expected_run_s = 80
+
+[models.hidream]
+model_id = "HiDream-ai/HiDream-O1-Image"
+convention = "v3-venv"
+min_cuda = "12.8"
+timeout_ms = 900000
+disk_gb = 80
+needs_registry = false
+start_max_s = 180
+run_max_s = 85
+expected_start_s = 40
+expected_run_s = 50
+
+[models.krea]
+model_id = "krea/Krea-2-Turbo"
+convention = "v3-venv"
+min_cuda = "12.8"
+timeout_ms = 900000
+disk_gb = 80
+needs_registry = true          # private image repo: the body carries the account's registry id
+start_max_s = 180
+run_max_s = 55
+expected_start_s = 40
+expected_run_s = 32
+
+# Arms. Shared settings (PROTOCOL section 4): workers min 0 / max 1, QUEUE_DELAY 4, idle
+# timeout 5 s, 80 GB container disk, no network volume, no data-centre pin. Each model is its
+# own run, on its own new endpoint, with its own approval; cap_usd is the arm's total across
+# all its model runs. The caps equal the code ceilings (constants.ARM_CAPS_USD), proposed for
+# the owner's approval at Gate 0. Each cap comment gives PROTOCOL 4's projected worst case:
+# start_max_s + n x run_max_s + n x idle timeout + 1 s per episode of n jobs (a no-op episode:
+# n x (5 s + idle timeout)), plus, while bill_initializing is true, the pre-stage term
+# prestage_s x workers.max for each E1-E4 run, all times projection_margin at $0.00034/s (A40)
+# or $0.00053/s (L40S). If the confirmatory freeze sets bill_initializing false for E2-E4, the
+# pre-stage term leaves their projections and the owner may lower these caps, never above the
+# ceilings. gaps_s lists the wait before each episode; the first entry is the wait after the
+# endpoint was verified, and episode 0 waits max(that entry, prestage_s).
+
+# E0, the lifecycle drill (PROTOCOL 4; calibration only, the hold form): on each account the
+# study uses, before any other arm, a run creates and verifies a normal bench endpoint with one
+# model's body, submits no job, holds it hold_s seconds while polling workers, and tears it
+# down. models lists one model per account (chosen at Gate 0; default schnell): `plan` refuses
+# unless every account that hosts an E1-E4 model has exactly one E0 model. This study runs all
+# four models on one account, so E0 runs once, with schnell, unless its outcome does not open
+# the arm gates.
+[arms.E0]
+title = "Lifecycle drill (calibration only)"
+models = ["schnell"]
+gpu = "A40"
+flashboot = "FLASHBOOT"
+idle_timeout_s = 5
+cap_usd = 1.00                 # projected worst case $0.34 per run (hold_s x workers.max x 1.1, A40)
+hold_s = 900                   # seconds the verified endpoint is held without a job
+
+# E1, the pilot (PROTOCOL 4), before the confirmatory freeze: schnell, then krea. Episode 0 waits
+# max(60, prestage_s) = 900 s; the 600 s gap exercises steady IDLE, the scale-down rule and the
+# window rules before any confirmatory arm. Its projection does not depend on the gap lengths.
+[arms.E1]
+title = "Pilot: benchmark path and calibration"
+models = ["schnell", "krea"]    # the first run used schnell; the repeat uses krea (PROTOCOL 10)
+gpu = "A40"
+flashboot = "FLASHBOOT"
+idle_timeout_s = 5
+cap_usd = 1.00                 # projected worst case $0.64 (schnell) or $0.75 (krea), pre-stage term included
+gaps_s = [60, 60, 600]
+warm_per_episode = 2
+noop_jobs = 1
+
+[arms.E2]
+title = "Full starts, matched gap"
+models = ["schnell", "qwen", "hidream", "krea"]
+gpu = "A40"
+flashboot = "OFF"
+idle_timeout_s = 5
+cap_usd = 9.50                 # projected worst case of the four runs $8.77, pre-stage terms included
+gaps_s = [60, 60, 60, 60, 60, 60, 60, 60, 60, 60]
+warm_per_episode = 3
+noop_jobs = 0
+
+# 4 episodes at each level, in one order shuffled by random.Random(order_seed) and shared by
+# every endpoint of the arm. Episode 0's gap is 3,600 s (more than prestage_s), so each E3
+# endpoint idles 1 h after verification before its first job. There is no 13th episode.
+[arms.E3]
+title = "Start regimes vs idle gap"
+models = ["schnell", "qwen", "hidream", "krea"]
+gpu = "A40"
+flashboot = "FLASHBOOT"
+idle_timeout_s = 5
+cap_usd = 11.50                # projected worst case of the four runs $10.25, pre-stage terms included
+gap_levels_s = [60, 600, 3600]
+episodes_per_level = 4
+order_seed = 20261211
+warm_per_episode = 3
+noop_jobs = 0
+
+[arms.E4]
+title = "Second GPU type"
+models = ["schnell", "qwen", "hidream", "krea"]
+gpu = "L40S"
+flashboot = "OFF"
+idle_timeout_s = 5
+cap_usd = 14.50                # projected worst case of the four runs $13.67 (L40S rates), pre-stage terms included
+gaps_s = [60, 60, 60, 60, 60, 60, 60, 60, 60, 60]
+warm_per_episode = 3
+noop_jobs = 0

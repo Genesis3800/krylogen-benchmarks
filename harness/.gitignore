@@ -1,0 +1,21 @@
+# Never commit secrets, private configuration, raw data or run state.
+private/
+data/raw/
+data/bills/
+data/state/
+*.key
+.env
+.env.*
+*.env
+.dev.vars
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+.venv/
+data/analysis/
+data/.public.*
+.pytest_cache/

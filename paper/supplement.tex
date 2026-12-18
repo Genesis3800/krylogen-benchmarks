@@ -1,0 +1,247 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[top=1.8cm,bottom=1.9cm,left=2cm,right=2cm]{geometry}
+\usepackage{booktabs,float,caption,enumitem,xcolor}
+\usepackage[colorlinks,urlcolor=blue!60!black,linkcolor=black]{hyperref}
+\hypersetup{pdftitle={Supplement to: Cold Starts and the Bill},pdfauthor={Priyank Gupta}}
+\captionsetup{font=small,labelfont=bf,skip=3pt}\setlength{\intextsep}{7pt}
+\setlist{itemsep=1pt,topsep=2pt}
+\renewcommand{\thetable}{S\arabic{table}}\renewcommand{\thesection}{S\arabic{section}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}\emergencystretch=2em
+\begin{document}
+{\Large\bfseries Supplement to ``Cold Starts and the Bill''\par}\vspace{2pt}
+Priyank Gupta, Independent Researcher, \href{https://orcid.org/0009-0003-4000-1083}{orcid.org/0009-0003-4000-1083}
+
+This supplement holds the detail that the paper leaves out. The frozen protocol defines every registered term and rule; the file \texttt{tables.md} in the data release holds the full output of the registered analysis. Times are UTC.
+
+\section{From the paper's words to the protocol's}
+\begin{table}[H]\centering\small\caption{Terms and questions.}
+\begin{tabular}{@{}p{5.2cm}p{9.6cm}@{}}\toprule In the paper & In the protocol \\\midrule
+FlashBoot question and test & RQ4 and test C2 \\
+Start-up question & RQ3 \\
+Billing question and test & RQ1 and test C1, start definition (b) \\
+GPU question & RQ2 and RQ5 \\
+Cost question & RQ6 \\
+Registered formula & Start definition (b): the start-up that the program itself times, plus a fitted constant. For a resumed start, only a constant \\
+Second formula & Start definition (a): from the worker start in Runpod's list, if a poll had shown it before the pick-up \\
+Exploratory rule & Not a registered formula. Section 10 of the protocol uses the same sum for the two pilot bills \\
+Warm, resumed & WARM, RESUMED \\
+Fresh; fresh, with download & COLD\_CACHED; COLD\_PULL \\
+Labels that never occurred & KEPT\_ALIVE, PRE\_STARTED, UNHEALTHY\_RESTART, UNLABELLED \\
+Worker run & Session \\\midrule
+Wait & \texttt{delayTime}, reported for each job \\
+Warm time in Table 2 & \texttt{executionTime}, reported for each job \\
+Worker start & \texttt{startedAt} on a worker row that also reports \texttt{uptimeSeconds}. Runpod defines it as the time when the worker last started \\
+Launch delay & From \texttt{startedAt} to the start of the benchmark's process; fresh starts only \\
+Bill in seconds & \texttt{gpuAmount} divided by the price per second, which is the hourly price over 3600 \\\bottomrule\end{tabular}\end{table}
+
+The labels use these limits. \textbf{Warm:} the same process, at most 7~s (idle timeout plus 2~s) after its previous job. \textbf{Resumed:} the same process after a longer pause, with a poll that shows the worker stopped. In each of the 29 cases, at least 10 polls in the pause listed the worker as idle and without an uptime, which it had reported before. \textbf{Download:} before the program started, the worker was listed as initialising, which Runpod's worker guide explains as pulling the container image, at four or more polls in a row, spanning at least 60~s. A shorter download counts as fresh; one fresh start on the L40S showed some initialising time.
+
+\section{History of the protocol, and departures from it}
+\begin{itemize}
+\item \textbf{v0.5} (6 December 2026) covered the calibration run (E0) and the first pilot run (E1, FLUX.1 [schnell]). It fixed both tests and the 1\% limit, and their text has not changed since: all 14 run logs, from the first pilot run on, hold the same SHA-256 of it ({\footnotesize\texttt{e8957de1}\ldots}). It was first published together with v1.0.
+\item \textbf{v0.6} corrected three rules after that pilot run had stopped early. A stopped worker stays listed as idle, and the old rule mistook this for a worker that would not stop. After a resume, the reported uptime still counts from the first start, so start time plus uptime lies in the future. And a stopped worker keeps the start time of its last run. Neither may be used to time a start, and the definitions of both billing formulas were adapted to this.
+\item \textbf{v0.7} replaced approval run by run with one approval for all remaining runs, within the author's spending limits, and moved the second pilot run to Krea 2 Turbo, whose software stack had not been tried. Neither change touches a measurement or an analysis rule.
+\item \textbf{v1.0} was frozen and published on 11 December 2026 at 11:34. Its SHA-256 is {\footnotesize\texttt{179f613c0d9f05f0\allowbreak 9c41e307a1c6ac82\allowbreak b2e0785d8f9ac886\allowbreak 584f622c78592e94}}.
+\end{itemize}
+The version history speaks of ``the owner's final decisions'' for v0.5. Most of them were made by Claude, within the author's instructions.
+
+The study departed from the text of the protocol in four points. None changes the outcome of a test, and the code of the analysis is identical at the freeze and at the report.
+\begin{itemize}
+\item \textbf{Place.} The protocol asked for a deposit on Zenodo or OSF, or a pushed tag. The frozen file was published as a release of the author's public GitHub repository instead.
+\item \textbf{Order.} The protocol puts the author's review of Runpod's audit log before the analysis. The analysis was first run, and the paper drafted, before that review. It followed on 18 December 2026 (Indian time). For 9 to 14 December, the log holds 46 entries: the 45 changes that the benchmark had recorded itself (15 endpoints created, set to zero workers and deleted), each within a second, and the creation of its API key. The final run of the analysis came after the review and gave the same numbers.
+\item \textbf{A step of the fit.} The fit of the registered formula counts half a second per worker run (Section~S5). This step is in the frozen code but not in the text. Without it, the formula would match 7 bills instead of 8, so the test fails either way.
+\item \textbf{A billing field.} In every main run, the bills carried two fields that the program did not expect, \texttt{timeBilledMs} and \texttt{diskSpaceBilledGb}, although Runpod's API reference lists them. The protocol says that such a field is logged and never used. The registered analysis keeps to this; one exploratory check uses the first field (Section~S9). The file \texttt{bill-fields.csv} of the release holds both.
+\end{itemize}
+Some caveats of the protocol are not in the paper. The benchmark ran the containers that KryloGen's own endpoint files name, but nobody checked that the live endpoints still used the same ones. The API's rate limits were shared with KryloGen's own tooling; the benchmark left 20\% of each unused. HiDream, Qwen and the L40S were not piloted. The spending rules left the risks that Section~6 of the protocol lists.
+
+\section{Main runs}
+Every run completed at its first attempt, and every endpoint was deleted at the first attempt.
+\begin{table}[H]\centering\footnotesize
+\caption{The 12 main runs and their bills. The totals add up to \$8.85; the part that is not GPU time is disk. Runpod's names for the data centres are CA-MTL-1, EU-SE-1 and US-MO-1. $^{\dagger}$For one worker, which served 4 of the 40 jobs, Runpod listed no data centre.}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllllrrr@{}}\toprule
+Group & Model & GPU & FlashBoot & Data centre & Run start (2026) & Jobs & GPU bill (\$) & With disk (\$) \\\midrule
+E2 & FLUX.1 [schnell] & A40 & off & Montreal & 11 Dec 19:44 & 40 & 0.2732 & 0.2760 \\
+E2 & Qwen-Image-2512 & A40 & off & Montreal, Sweden & 11 Dec 22:30 & 40 & 1.2526 & 1.2637 \\
+E2 & HiDream-O1-Image & A40 & off & Montreal, Sweden & 12 Dec 01:57 & 40 & 0.7878 & 0.7915 \\
+E2 & Krea 2 Turbo & A40 & off & Montreal, Sweden & 12 Dec 05:02 & 40 & 0.5522 & 0.5568 \\
+E3 & FLUX.1 [schnell] & A40 & on & Montreal & 12 Dec 07:54 & 48 & 0.2262 & 0.2280 \\
+E3 & Qwen-Image-2512 & A40 & on & Montreal & 12 Dec 14:50 & 48 & 1.4313 & 1.4442 \\
+E3 & HiDream-O1-Image & A40 & on & Montreal & 12 Dec 22:46 & 48 & 0.8854 & 0.8919 \\
+E3 & Krea 2 Turbo & A40 & on & Montreal & 13 Dec 06:15 & 48 & 0.5880 & 0.5944 \\
+E4 & FLUX.1 [schnell] & L40S & off & Missouri & 13 Dec 13:29 & 40 & 0.3594 & 0.3613 \\
+E4 & Qwen-Image-2512 & L40S & off & Missouri$^{\dagger}$ & 13 Dec 16:06 & 40 & 1.0845 & 1.0909 \\
+E4 & HiDream-O1-Image & L40S & off & Missouri & 13 Dec 19:07 & 40 & 0.7320 & 0.7357 \\
+E4 & Krea 2 Turbo & L40S & off & Missouri & 13 Dec 21:56 & 40 & 0.6095 & 0.6132 \\
+\bottomrule\end{tabular}\end{table}
+
+\textbf{Software.} The FLUX container runs Python 3.10, PyTorch 2.5.1 with CUDA 12.4, diffusers 0.35.2 and Runpod's library 1.11.0. The other three run Python 3.12, PyTorch 2.11.0 with CUDA 12.8, diffusers 0.39.0 and Runpod's library 1.12.0, with transformers 5.2.0 for Krea and 4.57.1 for HiDream and Qwen.
+
+\textbf{Models.} All weights ran in 16-bit, except Qwen's transformer. They are the public Hugging Face versions of FLUX.1-schnell (revision 741f7c3), Krea-2-Turbo (98e0fe1), HiDream-O1-Image (0b0901d) and Qwen-Image-2512 (25468b9). HiDream was converted from 32-bit to 16-bit. Qwen's transformer, 20.5 of 37.3~GB, was converted to 8-bit integers (torchao 0.17.0, weights only, one scale per row); its text encoder and image decoder stayed in 16-bit. Krea ran with the attention code of diffusers 0.41.0 and decoded its images in tiles. HiDream ran on its publisher's code (GitHub commit 2c2d29f) with two changes: it rendered at $2016 \times 1152$ instead of the nearest preset size, and it used PyTorch's standard attention instead of FlashAttention. Guidance was 0 for FLUX and Krea, 5.0 for HiDream and 4.0 for Qwen. Another set-up will give other warm times.
+
+
+\textbf{Endpoint settings.} Every endpoint was a queue endpoint created through Runpod's REST API v2, with 0 to 1 workers, the queue-delay scaler at 4~s, a 5~s idle timeout, a 900~s execution timeout, an 80~GB container disk, no network volume and no fixed data centre. FlashBoot and the idle timeout were set explicitly, because their defaults differ: on and 5~s in Runpod's console, off and 10~s through REST API v2 (17 December 2026). The A40 was requested as the pool AMPERE\_48 without the RTX A6000, and the L40S as ADA\_48\_PRO without the L40, the RTX 6000 Ada and the Blackwell slice. Every job reported the expected GPU.
+
+\textbf{Schedule.} Burst $k$, counted from 0, used prompts $4k$ to $4k+3$ (mod 12), with seed 1000 plus the prompt's index. So only prompts 0, 4 and 8 opened a burst. The idle times of the FlashBoot group were, in order, 60, 1, 60, 60, 10, 1, 10, 60, 10, 1, 1 and 10 minutes (seed 20261211) for all four models; the first is the set-up period. Every idle time was within 0.8~s of its target.
+
+\textbf{Polls and workers.} All 8,401 worker polls succeeded. In 125 of the 129 worker runs, the reported worker start came 1.3 to 2.8~s after the request. In the other four it took 13, 21, 90 and 474~s, the last two because of a download. No start counts as a capacity wait, for which the protocol asks for more than 30~s without a GPU. No worker was listed as unhealthy, and no process showed a restore at pick-up. Each endpoint allowed one worker, but Runpod listed up to three at a time and 3 to 13 different ones over a run, of which one to three served jobs.
+
+\textbf{Hosts.} Counted by boot id, the runs used 12 hosts: 7 in E2, 3 in E3 and 4 in E4, with 2 of them in both A40 groups. A boot id marks one running system, which may be a virtual machine.
+
+\textbf{Clocks.} The client's clock followed network time; its offset from Runpod's was bounded before every run, and a run could start only if the interval of possible offsets reached within 1.5~s of zero. The hosts' clocks were not checked directly. Over all 512 jobs, the pick-up on the program's clock came 0.17 to 1.66~s (median 0.33~s) after the request on the client's clock plus the reported wait. The protocol treats a reported uptime older than 45~s as that of a stopped worker. That limit was too tight: 76 of 4,402 uptimes were older, 68 of them during a job. No label and no prediction rests on such a row.
+
+\section{Before the main runs}
+\textbf{Earlier checks.} The billing question came from KryloGen. In October and November 2026, before this study, the author compared cost estimates with its bills three times. The bills were 0.6\% and 2.8\% above the estimate in October, 1.9\% in mid-November and 0.07\% on 19 November, after the formula had gained the pauses between images and the rounding. That formula counted the whole wait that Runpod reports as billed. These data are not part of the study. On the 12 main bills, the same formula matches only 3 and is too high for all 12, because the wait includes time in the queue, which is not billed.
+
+\textbf{Calibration and pilot (E0 and E1).} These runs are exploratory, and their data enter no result of the paper.
+\begin{itemize}
+\item \textbf{E0} (9 December, FLUX.1 [schnell]) created an endpoint, held it for 15 minutes without a job and deleted it. Runpod listed a worker for the whole time and charged nothing.
+\item \textbf{E1, first run} (10 December, FLUX.1 [schnell], A40, FlashBoot on) stopped after 6 of 10 jobs, because of the false alarm described above. One start was fresh and one resumed, after 1 idle minute. The bill was \$0.0341. A read 53 minutes after the endpoint was deleted showed only part of the GPU time (74.92 of 100.71~s); the protocol already asked for a wait of at least two hours.
+\item \textbf{E1, second run} (10 December, Krea 2 Turbo, A40, FlashBoot on) completed all 10 jobs, the last of them an empty job. One start was fresh; two resumed, after 1 and 10 idle minutes. The bill was \$0.1124.
+\end{itemize}
+Both pilot bills matched the sum of the paper's Equation~1 to within 3~s (0.5\% of the first bill and 0.7\% of the second), and neither total was a whole number of seconds. In all three resumed pilot starts, the new worker start was first seen by a poll after the pick-up. The protocol reports the comparison (its Section~10). By the protocol's own rule, the tests could no longer change: their text had been fixed with v0.5, when a start time read from polls was expected to be too coarse for a 1\% test. The main runs showed that this expectation was wrong. The second pilot endpoint had been set to zero workers 2.8~s after its last job. The full pilot tables, start by start, are in \texttt{tables.md} under ``Pilot (E1)''.
+
+\section{The billing test in full}
+The registered formula predicts a worker run as $\lceil S + \sum x_i + \sum \min(g_i, 5) + 5 + e \rceil$ seconds, with start-up $S$, the execution times $x_i$ that Runpod reports, the pauses $g_i$ and an extension $e$. For a fresh start, $S$ is the time from program start to pick-up plus one constant; for a resumed start, $S$ is a second constant. Both constants were fitted by non-negative least squares to the bills of the other 11 endpoints, over groups of linked hours: hourly bills that share a worker run, since a run can cross the hour. The link allows for charges that post up to 10 minutes late (18 groups in all). In the fit, half a second per worker run is taken off the billed time, for the expected effect of rounding up; this lowers the constants. The protocol's text does not mention this step (Section~S2).
+
+The extension $e$ is zero, except where a poll after the endpoint was set to zero workers still showed the worker running. The predicted end was then the midpoint between that poll and the next, if this was later than the end of the idle timeout. This added 10~s in all, on 5 endpoints.
+
+The second formula counts from the worker start, if a poll had shown it before the pick-up. That was so for 99 of 100 fresh starts and 3 of 29 resumed ones. For the other 27 starts it takes the reported wait minus the time before the worker ran, as far as the polls show it (each poll speaks for the time up to halfway to its neighbours, inside or outside the wait), and never less than 0: the whole wait for 10 of them, a part for 9 and nothing for 8.
+\begin{table}[H]\centering\footnotesize
+\caption{Bill minus prediction for each endpoint: the registered formula, which decides the test; the second formula; and the exploratory rule. A plus means that the bill was higher than predicted. A star marks an error beyond the allowed one.}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrrrr@{}}\toprule
+ &  & Billed & Allowed & Registered &  & Second &  & Rule &  \\\midrule
+Group & Model & (s) & (s) & error (s) & \% & error (s) & \% & error (s) & \% \\
+\addlinespace
+E2 & FLUX.1 [schnell] & 806.2 & 10.0 & $+40.2$$^{*}$ & $+4.98$ & $-4.8$ & $-0.60$ & $+2.1$ & $+0.26$ \\
+E2 & Krea 2 Turbo & 1629.4 & 16.3 & $-6.6$ & $-0.41$ & $-8.6$ & $-0.53$ & $+0.8$ & $+0.05$ \\
+E2 & HiDream-O1-Image & 2324.7 & 23.2 & $-14.3$ & $-0.62$ & $-14.3$ & $-0.62$ & $+0.2$ & $+0.01$ \\
+E2 & Qwen-Image-2512 & 3696.2 & 37.0 & $+8.2$ & $+0.22$ & $-14.8$ & $-0.40$ & $-1.4$ & $-0.04$ \\
+\addlinespace
+E3 & FLUX.1 [schnell] & 667.5 & 12.0 & $-3.5$ & $-0.53$ & $-17.5$$^{*}$ & $-2.63$ & $+0.8$ & $+0.11$ \\
+E3 & Krea 2 Turbo & 1734.9 & 17.3 & $-13.1$ & $-0.75$ & $-13.1$ & $-0.75$ & $+0.9$ & $+0.05$ \\
+E3 & HiDream-O1-Image & 2612.6 & 26.1 & $+0.6$ & $+0.02$ & $-15.4$ & $-0.59$ & $+1.3$ & $+0.05$ \\
+E3 & Qwen-Image-2512 & 4223.4 & 42.2 & $+25.4$ & $+0.60$ & $-7.6$ & $-0.18$ & $+2.1$ & $+0.05$ \\
+\addlinespace
+E4 & FLUX.1 [schnell] & 684.7 & 10.0 & $-23.3$$^{*}$ & $-3.41$ & $-9.3$ & $-1.36$ & $+1.3$ & $+0.19$ \\
+E4 & Krea 2 Turbo & 1160.9 & 11.6 & $+0.9$ & $+0.07$ & $-12.1$$^{*}$ & $-1.05$ & $+1.8$ & $+0.15$ \\
+E4 & HiDream-O1-Image & 1394.3 & 13.9 & $+26.3$$^{*}$ & $+1.89$ & $-11.7$ & $-0.84$ & $+0.7$ & $+0.05$ \\
+E4 & Qwen-Image-2512 & 2065.6 & 20.7 & $-30.4$$^{*}$ & $-1.47$ & $-11.4$ & $-0.55$ & $+0.8$ & $+0.04$ \\
+\bottomrule\end{tabular}\end{table}
+
+Also registered, as description:
+\begin{itemize}
+\item The constant for fresh starts, fitted on the other 11 endpoints each time, ran from 3.72 to 4.55~s. The constant for resumed starts ran from 0 to 0.21~s.
+\item Leaving out any one endpoint does not change the result of the test.
+\item Fitting the constants within one GPU type does not change it either: 8 of 12 bills, largest error 4.6\%.
+\item All bills together, in dollars, came to 0.9998 times the prediction.
+\item A regression of billed on predicted seconds over the 18 groups of hourly bills gives a slope of 0.999 (95\% bootstrap interval 0.987 to 1.003) and an intercept of 2.0~s ($-$7.8 to 16.4).
+\item No later read, 24 to 91 hours after the endpoint was deleted, changed any of the 12 bills read at two hours.
+\item Two of the 18 groups held exactly one worker run. Both bills fell within 2~s of the registered and of the second formula.
+\item If the two downloads (436 and 87~s) had been billed, the predictions for their endpoints would exceed the bills by 48\% and 3.5\%.
+\item In \texttt{tables.md}, ``selected'' marks the formula with the smaller errors. Only the registered formula decides the test.
+\end{itemize}
+
+\section{The FlashBoot test in full}
+\begin{table}[H]\centering\small
+\caption{Starts by idle time. The first start on each endpoint is left out (4 per group).}
+\begin{tabular}{@{}lllrrrlr@{}}\toprule
+Group & GPU & FlashBoot & Idle (min) & Starts & Resumed & Share (95\% Wilson interval) & Median wait (s) \\\midrule
+E2 & A40 & off & 1 & 36 & 0 & 0\% (0.0 to 9.6\%) & 29.1 \\
+E3 & A40 & on & 1 & 16 & 14 & 88\% (64.0 to 96.5\%) & 2.0 \\
+E3 & A40 & on & 10 & 16 & 12 & 75\% (50.5 to 89.8\%) & 1.8 \\
+E3 & A40 & on & 60 & 12 & 2 & 17\% (4.7 to 44.8\%) & 30.4 \\
+E4 & L40S & off & 1 & 36 & 0 & 0\% (0.0 to 9.6\%) & 31.8 \\
+\bottomrule\end{tabular}\end{table}
+
+The registered test counts any start served by a process that existed before the request; here, all of these were resumed starts. It compares the first two rows: 14 of 16 against 0 of 36, one-sided Fisher exact test, $p = 6.8 \times 10^{-11}$. No start was excluded for any other reason. By model, after one idle minute, 4 of 4, 3 of 4, 4 of 4 and 3 of 4 starts resumed with FlashBoot on (FLUX, Krea, HiDream, Qwen), and 0 of 9 each with it off. A permutation test over whole endpoints, which swaps the FlashBoot label within each model, gives $p = 0.0625$, the smallest value that this design allows.
+
+\textbf{Hosts and places.} All 16 starts with FlashBoot on ran in Montreal. Of the 36 with it off, 25 ran there and 11 in Sweden, and none resumed. On the 2 hosts that served both groups, 11 of 12 starts resumed with FlashBoot on and 0 of 15 with it off.
+
+\textbf{Speed.} Runpod's posts speak of resumes in about 0.2~s, and its own test counts starts within a second. The wait used here also includes the queue. Its shortest value over the 44 starts with FlashBoot on was 1.6~s.
+
+One of the 29 resumed jobs was not the first of its burst. In the FlashBoot run of Qwen-Image-2512, Runpod served the first job of the second burst from a new worker and the next job from the old one, which had stopped in the meantime.
+
+\section{Start-up in full}
+\begin{table}[H]\centering\scriptsize
+\caption{Median seconds of the main parts of a fresh start, starts with a download included. The intervals are bootstrap intervals that resample physical GPUs, not starts.}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrrrlrr@{}}\toprule
+Model & GPU & Starts & Queue, launch & Runpod lib. & PyTorch & CUDA & Model load (95\%) & Safety filter & To pick-up \\\midrule
+FLUX.1 [schnell] & A40 & 13 & 6.7 & 1.5 & 1.4 & 0.3 & 16.9 (16.3 to 19.0) & 1.1 & 1.0 \\
+FLUX.1 [schnell] & L40S & 10 & 3.9 & 1.5 & 1.1 & 0.3 & 19.7 (18.9 to 19.7) & 1.4 & 0.9 \\
+Krea 2 Turbo & A40 & 15 & 5.0 & 1.6 & 1.5 & 0.3 & 18.7 (18.6 to 23.8) & 1.5 & 0.9 \\
+Krea 2 Turbo & L40S & 10 & 3.4 & 1.6 & 1.1 & 0.3 & 23.1 (22.1 to 23.5) & 1.2 & 0.9 \\
+HiDream-O1-Image & A40 & 15 & 5.7 & 1.6 & 1.5 & 0.3 & 11.1 (10.7 to 11.6) & 0.6 & 1.0 \\
+HiDream-O1-Image & L40S & 10 & 5.3 & 1.6 & 1.1 & 0.3 & 12.6 (12.2 to 12.9) & 0.6 & 0.8 \\
+Qwen-Image-2512 & A40 & 17 & 8.1 & 1.6 & 1.5 & 0.3 & 23.2 (22.1 to 24.9) & 0.6 & 1.0 \\
+Qwen-Image-2512 & L40S & 10 & 3.4 & 1.6 & 1.2 & 0.3 & 24.8 (24.0 to 25.4) & 0.6 & 0.9 \\
+\bottomrule\end{tabular}\end{table}
+
+The queue and launch time holds two parts: the queue time until the worker starts, which is not billed, and the launch delay, which is. The launch delay had a median of 3.6~s over the 100 fresh starts (range 1.6 to 30.1~s; 14 above 8~s and 10 above 10~s); by group, the medians were 5.0~s in E2, 4.2~s in E3 and 2.2~s in E4. Nearly all of it passed before the first process in the container started, 1.2 to 29.6~s (median 3.3~s) after the reported worker start. The benchmark program followed within 0.24 to 0.53~s.
+
+The model load is the import of the app's module for the model. It includes the model's own libraries, such as diffusers or transformers; their share was not timed. The benchmark's own check of the host's memory is part of the billed time; its median was 0.2 to 0.7~s on the A40 and 0.6 to 1.3~s on the L40S. A few short phases are only in \texttt{tables.md}.
+
+\textbf{First images.} In 93 of 100 fresh starts, the first image took less than a second longer than a warm one. Two of the ten first FLUX images on the L40S took 16.1 and 50.9~s, against 5.9~s for a warm one. The cause is unknown. With means instead of medians, a single image after a fresh start would have cost 52\% more on the L40S for FLUX, not 42\%, and 14\% more for HiDream, not 7\%.
+
+\section{Warm images, and cost per image}
+\begin{table}[H]\centering\footnotesize
+\caption{Time inside the program for a warm image. The ratio is the median over the nine prompts that had warm images, each compared with itself on the other GPU; the cost ratio multiplies it by the price ratio, 1.549. With the medians of Runpod's execution time, as in the paper's Table 2, the cost ratios are 0.98, 0.90, 0.81 and 0.79.}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrlrlr@{}}\toprule
+Model & A40, s (middle half) & $n$ & L40S, s (middle half) & $n$ & L40S/A40 time (95\%) & Cost ratio \\\midrule
+FLUX.1 [schnell] & 9.27 (9.23 to 9.37) & 66 & 5.82 (5.75 to 5.88) & 30 & 0.628 (0.621 to 0.634) & 0.973 \\
+Krea 2 Turbo & 30.17 (29.92 to 30.53) & 66 & 17.46 (17.38 to 17.76) & 30 & 0.579 (0.575 to 0.583) & 0.896 \\
+HiDream-O1-Image & 49.70 (49.36 to 50.10) & 66 & 25.91 (25.75 to 26.22) & 30 & 0.524 (0.519 to 0.525) & 0.812 \\
+Qwen-Image-2512 & 79.99 (79.78 to 80.31) & 65 & 40.73 (40.42 to 41.21) & 30 & 0.507 (0.503 to 0.515) & 0.786 \\
+\bottomrule\end{tabular}\end{table}
+
+\textbf{Pauses.} The paper's warm cost counts execution time only. From the end of one image to the end of the next, the cost in US cents on the A40 and the L40S was 0.379 and 0.389 for FLUX; 1.081 and 1.010 for Krea; 1.746 and 1.451 for HiDream; 2.771 and 2.230 for Qwen. The pauses between images, 1.2 to 4.1~s with a median of 1.7~s, depend on the client, which asked for each job's status once a second. For FLUX, the L40S loses its advantage when the pauses are longer than about 0.5~s.
+
+\begin{table}[H]\centering\footnotesize
+\caption{Median cost per image in US cents, for the first 1 to 4 images of a worker run, under the second formula, the registered formula and the exploratory rule. The paper's Table 2 uses the rule. $n$ is the number of worker runs with at least one image; for Qwen on the A40, one worker run had only one image and one only three. Which GPU is cheaper does not depend on the choice.}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllrrrrrrrrr@{}}\toprule
+Model & GPU & Start & $n$ & Second: 1 & 2 & 3 & 4 & Reg.: 1 & 4 & Rule: 1 & 4 \\\midrule
+FLUX.1 [schnell] & A40 & resumed & 9 & 0.58 & 0.47 & 0.44 & 0.42 & 0.51 & 0.42 & 0.51 & 0.41 \\
+ & A40 & fresh & 12 & 1.47 & 0.92 & 0.76 & 0.66 & 1.42 & 0.64 & 1.45 & 0.65 \\
+ & L40S & fresh & 10 & 2.10 & 1.23 & 0.96 & 0.82 & 2.21 & 0.85 & 2.06 & 0.81 \\
+\addlinespace
+Krea 2 Turbo & A40 & resumed & 7 & 1.25 & 1.17 & 1.13 & 1.12 & 1.22 & 1.11 & 1.20 & 1.11 \\
+ & A40 & fresh & 15 & 2.17 & 1.64 & 1.46 & 1.37 & 2.24 & 1.39 & 2.16 & 1.37 \\
+ & L40S & fresh & 10 & 2.89 & 1.97 & 1.66 & 1.50 & 2.99 & 1.52 & 2.87 & 1.48 \\
+\addlinespace
+HiDream-O1-Image & A40 & resumed & 7 & 1.90 & 1.81 & 1.78 & 1.77 & 1.86 & 1.77 & 1.86 & 1.77 \\
+ & A40 & fresh & 15 & 2.61 & 2.15 & 2.03 & 1.97 & 2.61 & 1.97 & 2.58 & 1.95 \\
+ & L40S & fresh & 10 & 2.78 & 2.13 & 1.91 & 1.79 & 2.78 & 1.79 & 2.76 & 1.77 \\
+\addlinespace
+Qwen-Image-2512 & A40 & resumed & 6 & 2.88 & 2.83 & 2.81 & 2.81 & 2.88 & 2.80 & 2.89 & 2.80 \\
+ & A40 & fresh & 17 & 4.13 & 3.45 & 3.23 & 3.11 & 4.03 & 3.11 & 4.10 & 3.10 \\
+ & L40S & fresh & 9 & 4.20 & 3.20 & 2.89 & 2.73 & 4.30 & 2.76 & 4.15 & 2.72 \\
+\bottomrule\end{tabular}\end{table}
+
+\textbf{Single images.} Under the rule, a single image after a fresh start costs this much more on the L40S than on the A40, with 95\% bootstrap intervals (10,000 resamples of starts): FLUX $+42$\% ($+32$ to $+68$\%); Krea $+33$\% ($+23$ to $+46$\%); HiDream $+7$\% ($+3$ to $+21$\%); Qwen $+1$\% ($-3$ to $+5$\%). When only starts after one idle minute without FlashBoot count, the differences are 42, 33, 8 and 3\%; under the registered formula, they are 55, 34, 7 and 7\%.
+
+\textbf{How many images per start?} With two images per start, the L40S still cost more for FLUX and Krea: $+33$\% ($+27$ to $+58$\%) and $+19$\% ($+15$ to $+28$\%). For HiDream it was level, $-2$\% ($-5$ to $+6$\%), and for Qwen cheaper, $-7$\% ($-10$ to $-5$\%). With four images the differences were FLUX $+23$\% ($+20$ to $+43$\%); Krea $+9$\% ($+7$ to $+14$\%); HiDream $-9$\% ($-11$ to $-4$\%); Qwen $-12$\% ($-14$ to $-11$\%).
+
+The intervals resample the starts of each model and GPU. They do not cover differences between hosts or places. On the L40S, the fresh starts behind these costs ran on one host each for FLUX, Krea and Qwen, and on two for HiDream.
+
+\section{Exploratory analyses}
+The protocol's analysis plan specifies none of these; it only names the weights in memory as a topic. Its fourth question asks how long each kind of start takes, but the plan names no statistic, so the waits in the paper also come from the exploratory script. All scripts are in the release.
+\begin{itemize}
+\item \textbf{Why four bills missed.} For each endpoint, the time by which its launch delays exceeded the fitted constant was added up. Over the 12 endpoints this sum follows the registered formula's error closely (correlation 0.98; the constant is part of both). With each measured delay in place of the constant, the formula matches 10 of 12 bills, and its largest error falls from 5.0\% to 1.5\%. The predictions are then 117~s too high in all, mainly because of rounding up (64~s) and of Runpod's execution times, which are longer than the program's own (77~s).
+\item \textbf{The rule.} A worker's row in Runpod's list shows when the worker last started. Read at any poll between the request and 5~s after the last job, on the serving worker's row while that row reports an uptime, this time was there for all 129 worker runs, always with a single value. (Rows of stopped workers keep the start of their previous run and are not used.) The end is the program's own timestamp at the end of its last job. The rule gives every bill to within 0.26\%, and all of them together to within 0.06\%. The bills were higher on 11 of 12 endpoints, by 0.1~s per worker run on average. Compared with the whole charge, disk space included, it is 0.5 to 1.3\% too low.
+\item \textbf{From the second formula to the rule.} In all, the second formula is 152~s above the rule. Of these, 77~s arise because it adds the execution times that Runpod reports, which exceed the program's own by a median of 0.14~s per job, to pauses that the program's clock measures; 65~s come from rounding up, and 10~s from the extension $e$. The worker starts that it had to estimate change the sum by only 1~s. Changed one after another, the steps give these largest errors: no rounding, 1.7\%; worker start from any poll, 0.8\%; no extension, 0.8\%; end of the last job from the program's clock, which is the rule, 0.26\%. After the first step, all 12 bills match. The registered formula without rounding still matches 8.
+\item \textbf{Other clocks.} The rows of the worker list hold a second clock, \texttt{uptimeSeconds}. In fresh starts it begins 0.4 to 29.6~s after \texttt{startedAt}. Counted from it, only 4 of the 12 bills would match; counted from the first process in the container, 2. So the bills follow the reported worker start, and not the moment when the container is up.
+\item \textbf{Without Runpod's times.} Counted from the request plus 1, 1.5 or 2~s, 10 of 12 bills match. They also do with the median constant of the other 11 bills each time, 1.6 to 1.7~s. The two misses are the endpoints with a download. If those two starts are counted from 4~s before the program's start instead, all 12 match with each of the three, to within 0.62\% (1.5~s) or 1.1\% (1 and 2~s). These numbers of seconds were chosen after seeing the bills.
+\item \textbf{Attempts to break the rule.} The bills can be split into 18 groups of linked hours at the finest. In every group the rule is within 2.1~s; divided by the number of worker runs in the group, the difference lies between $-0.14$ and $+0.33$~s. With an idle timeout of 3, 4 or 7~s in place of 5~s, only 4, 8 and 5 of the 12 bills match; with any value from 4.3 to 6.0~s, all 12 do. The registered tolerance therefore cannot tell 5~s from 6~s, but the largest error can: 1.0\% at 4.5~s, 0.26\% at 5~s and 1.7\% at 6~s. With the last job's end taken from Runpod's reported wait and execution time instead of the program's clock, all 12 match and the largest error is 0.62\%. With each launch delay replaced by one drawn at random from all of them, the median is 7 matches, and all 12 match in 2 of 10,000 draws. Rounding each worker run up to a whole second still matches all 12, but the largest error grows to 0.63\%. One caveat: on 11 of the 12 endpoints, the benchmark set the number of workers to zero 2.7 to 4.6~s after the last job, so the last idle timeout of each may have been cut short.
+\item \textbf{Units and prices.} In each of the 34 hourly records of the main runs, the GPU amount equals \texttt{timeBilledMs}, converted to hours, times the hourly price. None of the 12 totals is a whole number of seconds. The per-second prices in Runpod's settings guide, \$0.00034 for the A40 and \$0.00053 for the L40S, are 0.3\% and 0.95\% above the hourly prices divided by 3600.
+\item \textbf{Stopped workers.} With FlashBoot on, 14.9 hours lay between the worker runs of the four endpoints. At the A40's price, that time would have cost \$18.17. The four bills came to \$3.13 in all.
+\item \textbf{Stopping or staying on.} Without a download, a fresh start was billed for 17 to 51~s before its first image (98 starts; medians by model and GPU, 21 to 36~s). For the 71 starts after one idle minute without FlashBoot, which the paper uses, these medians were 21 to 34~s. A worker that stays on through one idle minute is billed for 55~s more than one that stops after 5~s, at the same price. This leaves out that some first images were slower (Section~S7).
+\item \textbf{Weights in memory.} Nineteen A40 starts (3 FLUX, 4 Krea, 5 HiDream and 7 Qwen) found less than 90\% of the weights in the host's memory. Their median load took 3.2 (HiDream), 3.8 (Qwen), 5.9 (FLUX) and 7.5~s (Krea) longer than that of the other A40 starts. On the L40S, every start found at least 90\%.
+\item \textbf{Same worker.} With FlashBoot on, all 28 resumed starts after a pause came back on the same worker, as did 13 of the 14 fresh starts after 10 or 60 minutes. Both fresh starts after 1 minute came on another worker.
+\end{itemize}
+\section{Repeating the analysis}
+The release holds the cleaned event logs and bills of the 12 main runs and the two pilot runs, in which consistent codes replace the ids of endpoints, workers, jobs, hosts and processes; the program that made the main runs; and the analysis. One script, \texttt{verify.py}, repeats the registered and the exploratory analysis from the logs and bills, and compares the results with the published ones, with the text of the paper, and with this supplement. It needs no account and no key. It reads the \LaTeX{} sources, and does not compare the PDF files or the drawn figures.
+\end{document}

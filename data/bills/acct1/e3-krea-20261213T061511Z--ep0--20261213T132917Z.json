@@ -1,0 +1,85 @@
+{
+  "endpoint_ids": [
+    "ep-4348041e86"
+  ],
+  "query": {
+    "bucketSize": "hour",
+    "endTime": "2026-12-13T13:29:18Z",
+    "serverlessId": "ep-4348041e86",
+    "startTime": "2026-12-13T05:15:21Z"
+  },
+  "raw_response_sha256": "88a1aba52336abb3d080e446d6d9793363693402d25745022a08e69aadc01fbc",
+  "read_wall": 1797168557.329275,
+  "response": {
+    "metadata": {
+      "query": {
+        "bucketSize": "hour",
+        "endTime": "2026-12-13T14:00:00Z",
+        "serverlessId": "ep-4348041e86",
+        "startTime": "2026-12-13T05:00:00Z"
+      },
+      "recordCount": 5,
+      "totals": {
+        "cpuAmount": 0,
+        "diskAmount": 0.006481481366790831,
+        "feeAmount": 0,
+        "gpuAmount": 0.5879525691270828,
+        "totalAmount": 0.5944340504938737
+      },
+      "uniqueServerlessCount": 1
+    },
+    "records": [
+      {
+        "cpuAmount": 0,
+        "diskAmount": 0.0018518518190830946,
+        "endTime": "2026-12-13T08:00:00Z",
+        "feeAmount": 0,
+        "gpuAmount": 0.11249958723783493,
+        "serverlessId": "ep-4348041e86",
+        "startTime": "2026-12-13T07:00:00Z",
+        "totalAmount": 0.11435143905691803
+      },
+      {
+        "cpuAmount": 0,
+        "diskAmount": 0,
+        "endTime": "2026-12-13T09:00:00Z",
+        "feeAmount": 0,
+        "gpuAmount": 0.055073849856853485,
+        "serverlessId": "ep-4348041e86",
+        "startTime": "2026-12-13T08:00:00Z",
+        "totalAmount": 0.055073849856853485
+      },
+      {
+        "cpuAmount": 0,
+        "diskAmount": 0.0018518518190830946,
+        "endTime": "2026-12-13T10:00:00Z",
+        "feeAmount": 0,
+        "gpuAmount": 0.18879263056442142,
+        "serverlessId": "ep-4348041e86",
+        "startTime": "2026-12-13T09:00:00Z",
+        "totalAmount": 0.1906444823835045
+      },
+      {
+        "cpuAmount": 0,
+        "diskAmount": 0.0009259259095415473,
+        "endTime": "2026-12-13T11:00:00Z",
+        "feeAmount": 0,
+        "gpuAmount": 0.039518510922789574,
+        "serverlessId": "ep-4348041e86",
+        "startTime": "2026-12-13T10:00:00Z",
+        "totalAmount": 0.04044443683233112
+      },
+      {
+        "cpuAmount": 0,
+        "diskAmount": 0.0018518518190830946,
+        "endTime": "2026-12-13T12:00:00Z",
+        "feeAmount": 0,
+        "gpuAmount": 0.19206799054518342,
+        "serverlessId": "ep-4348041e86",
+        "startTime": "2026-12-13T11:00:00Z",
+        "totalAmount": 0.19391984236426651
+      }
+    ]
+  },
+  "run_id": "e3-krea-20261213T061511Z"
+}

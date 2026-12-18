@@ -1,0 +1,45 @@
+{
+  "endpoint_ids": [
+    "ep-a3c359aa05"
+  ],
+  "query": {
+    "bucketSize": "hour",
+    "endTime": "2026-12-15T15:56:35Z",
+    "serverlessId": "ep-a3c359aa05",
+    "startTime": "2026-12-13T20:56:24Z"
+  },
+  "raw_response_sha256": "a975658c0b500ee28383c1042a33bab129a92e3d9978a5275f0d8747d5079396",
+  "read_wall": 1797350194.158871,
+  "response": {
+    "metadata": {
+      "query": {
+        "bucketSize": "hour",
+        "endTime": "2026-12-15T16:00:00Z",
+        "serverlessId": "ep-a3c359aa05",
+        "startTime": "2026-12-13T20:00:00Z"
+      },
+      "recordCount": 1,
+      "totals": {
+        "cpuAmount": 0,
+        "diskAmount": 0.003703703638166189,
+        "feeAmount": 0,
+        "gpuAmount": 0.6094520279439166,
+        "totalAmount": 0.6131557315820828
+      },
+      "uniqueServerlessCount": 1
+    },
+    "records": [
+      {
+        "cpuAmount": 0,
+        "diskAmount": 0.003703703638166189,
+        "endTime": "2026-12-13T23:00:00Z",
+        "feeAmount": 0,
+        "gpuAmount": 0.6094520279439166,
+        "serverlessId": "ep-a3c359aa05",
+        "startTime": "2026-12-13T22:00:00Z",
+        "totalAmount": 0.6131557315820828
+      }
+    ]
+  },
+  "run_id": "e4-krea-20261213T215613Z"
+}

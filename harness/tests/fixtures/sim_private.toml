@@ -1,0 +1,57 @@
+# Fake private configuration for `driver simulate` and the tests (tests/fake_runpod.py).
+#
+# Every value here is an obvious placeholder: no real account, Keychain item, endpoint, image,
+# registry credential or salt. It must stay valid for config.load_private(path, plan), so the
+# simulator and the driver read exactly the schema the real private/private.toml uses.
+#
+# Layout (ARCHITECTURE "Config", AD51): every model runs on acct1, so the shipped plan's
+# [arms.E0] (models = ["schnell"]) passes check_private_against_plan: the one account that hosts
+# E1-E4 models has exactly one E0 model. acct2 hosts no model and keeps its synthetic deny-list
+# ids, so the two-account guard paths (a foreign account's protected ids, a key that belongs to
+# the other account) stay tested.
+
+[tos]
+# A date in the past, so the ToS gate passes in simulations.
+read_on = "2025-12-01"
+
+[salt]
+# Fake, public, and therefore worthless as a pseudonymisation key: simulations only.
+id = "sim-salt-0001"
+value = "sim-salt-value-for-tests-only-0000"
+
+[accounts.acct1]
+keychain_service = "s2zbench-sim"
+keychain_account = "sim-acct1"
+production_endpoint_ids = ["sim-prod-acct1-aaaa", "sim-prod-acct1-bbbb"]
+docker_namespace = "sim-namespace"
+# Krea's image repo is private (needs_registry = true in config/plan.toml), so the account that
+# runs krea carries its registry credential id.
+registry = { krea = "sim-registry-cred-krea" }
+# Placeholder money settings, so simulated preflights pass the reserve check (the fake's balance
+# starts at $250) and the balance-drop rule has its hourly allowance.
+production_reserve_usd = 25.0
+production_spend_usd_per_h = 1.0
+
+[accounts.acct2]
+keychain_service = "s2zbench-sim"
+keychain_account = "sim-acct2"
+production_endpoint_ids = ["sim-prod-acct2-aaaa"]
+docker_namespace = "sim-namespace"
+production_reserve_usd = 25.0
+production_spend_usd_per_h = 1.0
+
+[images.schnell]
+ref = "registry.sim.invalid/sim-namespace/sim-schnell:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+account = "acct1"
+
+[images.qwen]
+ref = "registry.sim.invalid/sim-namespace/sim-qwen:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+account = "acct1"
+
+[images.hidream]
+ref = "registry.sim.invalid/sim-namespace/sim-hidream:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+account = "acct1"
+
+[images.krea]
+ref = "registry.sim.invalid/sim-namespace/sim-krea:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+account = "acct1"

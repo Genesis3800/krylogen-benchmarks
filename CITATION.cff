@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: If you use this data or code, please cite the paper.
+title: "Protocol, data and code for: Cold Starts and the Bill"
+type: dataset
+version: "1.0.0"
+date-released: "2026-12-19"
+doi: "10.5281/zenodo.25345329"
+repository-code: "https://github.com/Genesis3800/krylogen-benchmarks"
+license: CC-BY-4.0
+abstract: >-
+  Protocol, event logs, bills, results and code of a pre-registered measurement of cold starts and
+  bills on Runpod Serverless: 512 images, four open-weight image models, two GPU types, December 2026.
+  The data and the texts are under CC BY 4.0. The code is under the MIT licence.
+authors:
+  - given-names: Priyank
+    family-names: Gupta
+    affiliation: Independent Researcher
+    orcid: "https://orcid.org/0009-0003-4000-1083"
+keywords:
+  - serverless computing
+  - GPU
+  - cold start
+  - cloud billing
+  - image generation
+  - pre-registration
+preferred-citation:
+  type: article
+  title: "Cold Starts and the Bill: A Pre-Registered Measurement of Image Generation on Runpod Serverless"
+  authors:
+    - given-names: Priyank
+      family-names: Gupta
+      affiliation: Independent Researcher
+      orcid: "https://orcid.org/0009-0003-4000-1083"
+  year: 2026
+  doi: "10.5281/zenodo.25345224"
+  publisher:
+    name: Zenodo
+  notes: Preprint
